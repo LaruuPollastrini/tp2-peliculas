@@ -83,25 +83,6 @@ export const listMoviesTool = tool(
   }
 );
 
-// Usa el usuario del CONTEXTO (la sesion), no un parametro: el modelo no puede pedir las de otro.
-export const listMyMoviesTool = tool(
-  async (args, runtime: ToolRuntime<unknown, AgentContext>) => {
-    const userId = runtime.context?.user.id;
-    console.log(`[⑥ tool] list_my_movies args: ${JSON.stringify(args)} de ${runtime.context?.user.email}`);
-    if (!userId) return "No hay un usuario en la sesion.";
-    const { data, meta } = await moviesService.listMovies(toListInput(args), userId);
-    console.log(`[⑥ tool] list_my_movies → ${data.length} de ${meta.total} peliculas`);
-    return JSON.stringify({ total: meta.total, shown: data.length, movies: data.map(toSummary) });
-  },
-  {
-    name: "list_my_movies",
-    description:
-      "Lista SOLO las peliculas que cargo el usuario que esta chateando ('mis peliculas'). " +
-      "Mismos filtros opcionales que list_movies.",
-    schema: filtersSchema,
-  }
-);
-
 export const getMovieByIdTool = tool(
   async ({ id }) => {
     console.log(`[⑥ tool] get_movie_by_id id=${id}`);

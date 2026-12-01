@@ -6,7 +6,6 @@ import { Home } from "../pages/Home";
 import { MovieDetail } from "../pages/MovieDetail";
 import { Login } from "../pages/Login";
 import { Register } from "../pages/Register";
-import { MyMovies } from "../pages/MyMovies";
 import { Chat } from "../pages/Chat";
 import { AdminMovies } from "../pages/admin/AdminMovies";
 import { AdminUsers } from "../pages/admin/AdminUsers";
@@ -37,7 +36,6 @@ export const router = createBrowserRouter([
       {
         element: <ProtectedRoute />,
         children: [
-          { path: "mis-peliculas", element: <MyMovies /> },
           { path: "asistente", element: <Chat /> }, // extra: agente con LangChain
         ],
       },

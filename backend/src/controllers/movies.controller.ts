@@ -12,7 +12,7 @@ function isMongooseValidationError(error: unknown): error is Error {
   return error instanceof Error && error.name === "ValidationError";
 }
 
-// GET /api/v1/movies?page=1&limit=12&search=nolan&genre=drama&watched=true&sortBy=rating&sortOrder=desc
+// GET /api/movies?page=1&limit=12&search=nolan&genre=drama&watched=true&sortBy=rating&sortOrder=desc
 // Catalogo publico: todas las peliculas. La query ya viene validada en res.locals.query.
 export async function listMovies(_req: Request, res: Response): Promise<void> {
   try {
@@ -20,16 +20,6 @@ export async function listMovies(_req: Request, res: Response): Promise<void> {
   } catch (error) {
     console.error("[movies] error listing:", error);
     sendError(res, 500, "No se pudieron obtener las peliculas");
-  }
-}
-
-// GET /api/v1/my-movies — mismas opciones que el listado, pero solo las del usuario logueado.
-export async function listMyMovies(req: Request, res: Response): Promise<void> {
-  try {
-    res.status(200).json(await moviesService.listMovies(res.locals.query as ListMoviesInput, req.user!.id));
-  } catch (error) {
-    console.error("[movies] error listing mine:", error);
-    sendError(res, 500, "No se pudieron obtener tus peliculas");
   }
 }
 
@@ -56,12 +46,7 @@ export async function getMovieById(req: Request<{ id: string }>, res: Response):
   }
 }
 
-// GET /api/v1/my-movies/:id — requireMovieOwner ya la busco y verifico que sea suya.
-export function getMyMovie(req: Request, res: Response): void {
-  res.status(200).json(req.movie);
-}
-
-// Lo usan POST /movies (admin) y POST /my-movies (cualquier logueado): queda a nombre de quien la crea.
+// POST /api/movies (solo admin). Guarda quien la cargo (owner / ownerName).
 export async function createMovie(req: Request<{}, {}, CreateMovieInput>, res: Response): Promise<void> {
   try {
     const { id, name } = req.user!;
@@ -77,8 +62,7 @@ export async function createMovie(req: Request<{}, {}, CreateMovieInput>, res: R
   }
 }
 
-// Lo usan PUT/PATCH /movies/:id (admin) y /my-movies/:id (dueño, ya verificado por requireMovieOwner).
-// En /movies el id no paso por ningun middleware: se valida aca.
+// PUT / PATCH /api/movies/:id (solo admin).
 export async function updateMovie(req: Request<{ id: string }, {}, UpdateMovieInput>, res: Response): Promise<void> {
   if (!isValidObjectId(req.params.id)) {
     sendError(res, 400, "El id no es valido");

@@ -24,7 +24,7 @@ export interface Paginated<T> {
   meta: { total: number; page: number; limit: number; totalPages: number };
 }
 
-// Query string de GET /api/movies y GET /api/my-movies. Los campos vacios no se mandan.
+// Query string de GET /api/movies. Los campos vacios no se mandan.
 export interface MovieQuery {
   page?: number;
   limit?: number;

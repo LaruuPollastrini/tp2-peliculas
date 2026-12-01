@@ -24,7 +24,6 @@ type ChatMessage = { role: "user" | "assistant"; text: string; tools: ToolCall[]
 // Nombre tecnico de la tool → lo que ve el usuario mientras corre (STATUS) y despues (DONE).
 const TOOL_STATUS: Record<string, string> = {
   list_movies: "Buscando en el catálogo…",
-  list_my_movies: "Buscando tus películas…",
   get_movie_by_id: "Buscando la película…",
   create_movie: "Cargando la película…",
   delete_movie: "Eliminando la película…",
@@ -32,7 +31,6 @@ const TOOL_STATUS: Record<string, string> = {
 
 const TOOL_DONE: Record<string, string> = {
   list_movies: "Buscó en el catálogo",
-  list_my_movies: "Buscó tus películas",
   get_movie_by_id: "Consultó una película",
   create_movie: "Cargó una película",
   delete_movie: "Eliminó una película",
@@ -41,7 +39,7 @@ const TOOL_DONE: Record<string, string> = {
 // Cuantos mensajes anteriores se mandan: mas memoria = mas tokens del limite gratuito de Groq.
 const HISTORY_SIZE = 6;
 
-const EXAMPLES = ["¿Qué películas de ciencia ficción hay?", "¿Cuáles son mis películas?", "¿Qué podés hacer?"];
+const EXAMPLES = ["¿Qué películas de ciencia ficción hay?", "¿Cuál es la película con mejor puntaje?", "¿Qué podés hacer?"];
 
 export const Chat = () => {
   const [messages, setMessages] = useState<ChatMessage[]>([]);

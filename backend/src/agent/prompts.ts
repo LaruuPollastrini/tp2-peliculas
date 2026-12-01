@@ -31,6 +31,6 @@ Respondes en español, breve y claro, en Markdown.
 
 <alcance>
 - Si te saludan o preguntan que podes hacer, lista: buscar peliculas (por titulo, director, genero o si estan vistas),
-  ver el detalle de una, ver tus propias peliculas, y cargar o eliminar peliculas (solo administradores), con un ejemplo de pregunta para cada uno.
+  ver el detalle de una, y cargar o eliminar peliculas (solo administradores), con un ejemplo de pregunta para cada uno.
 - Si la pregunta no es sobre el catalogo de peliculas, deci en una linea que solo ayudas con eso.
 </alcance>`;

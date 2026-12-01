@@ -8,9 +8,8 @@ import { Paginated } from "../types/pagination.types.js";
 
 // El filtro se arma campo por campo desde input ya validado por Zod: nunca se pasa el input crudo
 // a Mongo (eso permitiria inyectar operadores como { "$gt": "" }).
-function buildFilter({ search, genre, watched }: ListMoviesInput, ownerId?: string): QueryFilter<IMovieDocument> {
+function buildFilter({ search, genre, watched }: ListMoviesInput): QueryFilter<IMovieDocument> {
   const filter: QueryFilter<IMovieDocument> = {};
-  if (ownerId) filter.owner = ownerId;
   if (genre) filter.genre = genre;
   if (watched !== undefined) filter.watched = watched;
   if (search) {
@@ -23,10 +22,9 @@ function buildFilter({ search, genre, watched }: ListMoviesInput, ownerId?: stri
   return filter;
 }
 
-// ownerId opcional: sin el, lista todas (catalogo publico); con el, solo las de ese usuario ("mis peliculas").
-export async function listMovies(input: ListMoviesInput, ownerId?: string): Promise<Paginated<IMovieDocument>> {
+export async function listMovies(input: ListMoviesInput): Promise<Paginated<IMovieDocument>> {
   const { page, limit, sortBy, sortOrder } = input;
-  const filter = buildFilter(input, ownerId);
+  const filter = buildFilter(input);
 
   const [data, total] = await Promise.all([
     Movie.find(filter)
