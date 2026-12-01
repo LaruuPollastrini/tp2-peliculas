@@ -8,14 +8,16 @@ export interface FiltersValue {
   genre: string;
   watched: string;
   sort: string; // "campo:orden", ej "rating:desc"
+  status: string; // "" (activas), "inactive" o "all": solo en el panel admin
 }
 
 interface MovieFiltersProps {
   value: FiltersValue;
   onChange: (value: FiltersValue) => void;
+  showStatus?: boolean; // muestra el filtro de baja logica (solo panel admin)
 }
 
-export const MovieFilters = ({ value, onChange }: MovieFiltersProps) => {
+export const MovieFilters = ({ value, onChange, showStatus = false }: MovieFiltersProps) => {
   // El texto se aplica al apretar "Buscar" (no en cada tecla, para no pedir al backend letra por letra).
   const [search, setSearch] = useState(value.search);
 
@@ -26,7 +28,7 @@ export const MovieFilters = ({ value, onChange }: MovieFiltersProps) => {
 
   const handleClear = () => {
     setSearch("");
-    onChange({ search: "", genre: "", watched: "", sort: "createdAt:desc" });
+    onChange({ search: "", genre: "", watched: "", sort: "createdAt:desc", status: "" });
   };
 
   const selectClass = "rounded border border-sand bg-lino px-3 py-2 text-sm";
@@ -73,6 +75,20 @@ export const MovieFilters = ({ value, onChange }: MovieFiltersProps) => {
           <option value="false">No vistas</option>
         </select>
       </label>
+      {showStatus && (
+        <label className="flex flex-col gap-1 text-sm text-cafe">
+          Estado
+          <select
+            value={value.status}
+            onChange={(e) => onChange({ ...value, search, status: e.target.value })}
+            className={selectClass}
+          >
+            <option value="">Activas</option>
+            <option value="inactive">Dadas de baja</option>
+            <option value="all">Todas</option>
+          </select>
+        </label>
+      )}
       <label className="flex flex-col gap-1 text-sm text-cafe">
         Ordenar por
         <select

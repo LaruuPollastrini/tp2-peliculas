@@ -8,8 +8,11 @@ import { Paginated } from "../types/pagination.types.js";
 
 // El filtro se arma campo por campo desde input ya validado por Zod: nunca se pasa el input crudo
 // a Mongo (eso permitiria inyectar operadores como { "$gt": "" }).
-function buildFilter({ search, genre, watched }: ListMoviesInput): QueryFilter<IMovieDocument> {
+function buildFilter({ search, genre, watched, status }: ListMoviesInput): QueryFilter<IMovieDocument> {
   const filter: QueryFilter<IMovieDocument> = {};
+  // $ne: false -> tambien cuenta como activa una pelicula vieja que no tiene el campo "active".
+  if (status === "active") filter.active = { $ne: false };
+  if (status === "inactive") filter.active = false;
   if (genre) filter.genre = genre;
   if (watched !== undefined) filter.watched = watched;
   if (search) {
@@ -50,6 +53,12 @@ export function updateMovie(id: string, input: UpdateMovieInput): Promise<IMovie
   return Movie.findByIdAndUpdate(id, input, { new: true, runValidators: true });
 }
 
+// Baja logica: la pelicula queda en la base pero deja de verse en la vista publica.
+export function deactivateMovie(id: string): Promise<IMovieDocument | null> {
+  return Movie.findByIdAndUpdate(id, { active: false }, { new: true });
+}
+
+// Baja fisica: se borra de la base y no se puede recuperar.
 export function deleteMovie(id: string): Promise<IMovieDocument | null> {
   return Movie.findByIdAndDelete(id);
 }

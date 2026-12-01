@@ -88,7 +88,9 @@ export const getMovieByIdTool = tool(
     console.log(`[⑥ tool] get_movie_by_id id=${id}`);
     if (!isValidObjectId(id)) return "El id no es valido.";
 
-    const movie = await moviesService.findMovieById(id);
+    const found = await moviesService.findMovieById(id);
+    // Las dadas de baja logica no existen para el agente, igual que en la vista publica.
+    const movie = found && found.active !== false ? found : null;
     console.log(`[⑥ tool] get_movie_by_id → ${movie ? "encontrada" : "no existe"}`);
     return movie ? JSON.stringify(toPublic(movie)) : "No existe una pelicula con ese id.";
   },
@@ -149,14 +151,18 @@ export const deleteMovieTool = tool(
     if (!isAdmin(runtime.context)) return FORBIDDEN;
     if (!isValidObjectId(id)) return "El id no es valido.";
 
-    const deleted = await moviesService.deleteMovie(id);
-    console.log(`[⑥ tool] delete_movie → ${deleted ? "eliminada" : "no existe"}`);
-    return deleted ? `Pelicula eliminada: ${deleted.title} (${deleted.director}).` : "No existe una pelicula con ese id.";
+    // El agente solo hace baja LOGICA (se puede deshacer desde el panel admin). La baja fisica,
+    // que no se puede deshacer, queda solo en el panel, con su ventana de confirmacion.
+    const deactivated = await moviesService.deactivateMovie(id);
+    console.log(`[⑥ tool] delete_movie → ${deactivated ? "dada de baja" : "no existe"}`);
+    return deactivated
+      ? `Pelicula dada de baja: ${deactivated.title} (${deactivated.director}). Un admin la puede reactivar desde el panel.`
+      : "No existe una pelicula con ese id.";
   },
   {
     name: "delete_movie",
     description:
-      "Elimina una pelicula por su id. Usala SOLO si el usuario pide explicitamente eliminar/borrar " +
+      "Da de baja (desactiva) una pelicula por su id: deja de verse en el catalogo. Usala SOLO si el usuario pide explicitamente eliminar/borrar " +
       "una pelicula. Primero buscala con list_movies para obtener el id; si hay mas de una que " +
       "coincide, NO elimines: mostra las opciones y pedi que aclare cual.",
     schema: z.object({ id: z.string().describe("El id de la pelicula a eliminar (obtenido con list_movies)") }),

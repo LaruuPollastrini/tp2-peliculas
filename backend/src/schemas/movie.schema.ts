@@ -16,6 +16,18 @@ export const listMoviesSchema = z.object({
     .enum(["true", "false"])
     .transform((value) => value === "true")
     .optional(),
+  // Baja logica: "active" (por defecto), "inactive" o "all". Solo un admin puede pedir las inactivas:
+  // para el resto el controller fuerza "active".
+  status: z.enum(["active", "inactive", "all"]).default("active"),
+});
+
+// DELETE /api/movies/:id            -> baja logica (active: false)
+// DELETE /api/movies/:id?hard=true  -> baja fisica (se borra de la base)
+export const deleteMovieQuerySchema = z.object({
+  hard: z
+    .enum(["true", "false"], { error: 'hard debe ser "true" o "false"' })
+    .transform((value) => value === "true")
+    .default(false),
 });
 
 export const createMovieSchema = z.object({
@@ -41,11 +53,14 @@ export const createMovieSchema = z.object({
   watched: z.boolean({ error: "watched debe ser true o false" }).optional(),
 });
 
-// Editar: todos los campos opcionales, pero al menos uno.
+// Editar: todos los campos opcionales, pero al menos uno. "active" permite reactivar una pelicula
+// dada de baja logica (PATCH { "active": true }).
 export const updateMovieSchema = createMovieSchema
+  .extend({ active: z.boolean({ error: "active debe ser true o false" }) })
   .partial()
   .refine((data) => Object.keys(data).length > 0, { error: "Envia al menos un campo para actualizar" });
 
 export type ListMoviesInput = z.infer<typeof listMoviesSchema>;
 export type CreateMovieInput = z.infer<typeof createMovieSchema>;
 export type UpdateMovieInput = z.infer<typeof updateMovieSchema>;
+export type DeleteMovieQuery = z.infer<typeof deleteMovieQuerySchema>;

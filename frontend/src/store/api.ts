@@ -42,8 +42,14 @@ export const moviesApi = createApi({
       query: ({ id, values }) => ({ url: `/movies/${id}`, method: "PUT", data: values }),
       invalidatesTags: ["Movies"],
     }),
-    deleteMovie: build.mutation<void, string>({
-      query: (id) => ({ url: `/movies/${id}`, method: "DELETE" }),
+    // hard: false -> baja logica (active: false). hard: true -> baja fisica (se borra de la base).
+    deleteMovie: build.mutation<Movie | void, { id: string; hard: boolean }>({
+      query: ({ id, hard }) => ({ url: `/movies/${id}`, method: "DELETE", params: hard ? { hard: "true" } : {} }),
+      invalidatesTags: ["Movies"],
+    }),
+    // Reactivar una pelicula dada de baja logica.
+    setMovieActive: build.mutation<Movie, { id: string; active: boolean }>({
+      query: ({ id, active }) => ({ url: `/movies/${id}`, method: "PATCH", data: { active } }),
       invalidatesTags: ["Movies"],
     }),
   }),
@@ -55,4 +61,5 @@ export const {
   useCreateMovieMutation,
   useUpdateMovieMutation,
   useDeleteMovieMutation,
+  useSetMovieActiveMutation,
 } = moviesApi;

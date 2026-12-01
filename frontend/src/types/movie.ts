@@ -12,11 +12,15 @@ export interface Movie {
   rating: number;
   releaseDate: string;
   watched: boolean;
+  active?: boolean; // baja logica: false = desactivada (las viejas pueden no tener el campo)
   owner: string;
   ownerName: string;
   createdAt: string;
   updatedAt: string;
 }
+
+// Filtro de baja logica del panel admin: activas, dadas de baja o todas.
+export type MovieStatus = "active" | "inactive" | "all";
 
 // Envelope de los listados paginados del backend: { data, meta }.
 export interface Paginated<T> {
@@ -31,6 +35,7 @@ export interface MovieQuery {
   search?: string;
   genre?: Genre;
   watched?: "true" | "false";
+  status?: MovieStatus; // solo lo usa el panel admin
   sortBy?: "createdAt" | "title" | "releaseDate" | "rating" | "durationMin";
   sortOrder?: "asc" | "desc";
 }

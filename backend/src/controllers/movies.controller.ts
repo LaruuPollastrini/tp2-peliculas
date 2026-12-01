@@ -2,7 +2,7 @@
 import { Request, Response } from "express";
 import { isValidObjectId } from "mongoose";
 import * as moviesService from "../services/movies.service.js";
-import { CreateMovieInput, ListMoviesInput, UpdateMovieInput } from "../schemas/movie.schema.js";
+import { CreateMovieInput, DeleteMovieQuery, ListMoviesInput, UpdateMovieInput } from "../schemas/movie.schema.js";
 
 function sendError(res: Response, status: number, message: string): void {
   res.status(status).json({ success: false, error: { message } });
@@ -12,11 +12,19 @@ function isMongooseValidationError(error: unknown): error is Error {
   return error instanceof Error && error.name === "ValidationError";
 }
 
-// GET /api/movies?page=1&limit=12&search=nolan&genre=drama&watched=true&sortBy=rating&sortOrder=desc
-// Catalogo publico: todas las peliculas. La query ya viene validada en res.locals.query.
-export async function listMovies(_req: Request, res: Response): Promise<void> {
+function isAdmin(req: Request): boolean {
+  return req.user?.role === "admin";
+}
+
+// GET /api/movies?page=1&limit=12&search=nolan&genre=drama&watched=true&sortBy=rating&sortOrder=desc&status=all
+// Catalogo publico: solo peliculas activas. Un admin puede pedir status=inactive o status=all
+// (para el panel). La query ya viene validada en res.locals.query.
+export async function listMovies(req: Request, res: Response): Promise<void> {
+  const query = res.locals.query as ListMoviesInput;
+  const input: ListMoviesInput = isAdmin(req) ? query : { ...query, status: "active" };
+
   try {
-    res.status(200).json(await moviesService.listMovies(res.locals.query as ListMoviesInput));
+    res.status(200).json(await moviesService.listMovies(input));
   } catch (error) {
     console.error("[movies] error listing:", error);
     sendError(res, 500, "No se pudieron obtener las peliculas");
@@ -34,7 +42,8 @@ export async function getMovieById(req: Request<{ id: string }>, res: Response):
   try {
     const movie = await moviesService.findMovieById(id);
 
-    if (!movie) {
+    // Una pelicula dada de baja logica no existe para la vista publica (solo la ve un admin).
+    if (!movie || (movie.active === false && !isAdmin(req))) {
       sendError(res, 404, "Pelicula no encontrada");
       return;
     }
@@ -89,13 +98,27 @@ export async function updateMovie(req: Request<{ id: string }, {}, UpdateMovieIn
   }
 }
 
+// DELETE /api/movies/:id            -> baja logica: 200 con la pelicula desactivada
+// DELETE /api/movies/:id?hard=true  -> baja fisica: 204 (se borra de la base)
 export async function deleteMovie(req: Request<{ id: string }>, res: Response): Promise<void> {
   if (!isValidObjectId(req.params.id)) {
     sendError(res, 400, "El id no es valido");
     return;
   }
 
+  const { hard } = res.locals.query as DeleteMovieQuery;
+
   try {
+    if (!hard) {
+      const deactivated = await moviesService.deactivateMovie(req.params.id);
+      if (!deactivated) {
+        sendError(res, 404, "Pelicula no encontrada");
+        return;
+      }
+      res.status(200).json(deactivated);
+      return;
+    }
+
     const deletedMovie = await moviesService.deleteMovie(req.params.id);
 
     if (!deletedMovie) {
