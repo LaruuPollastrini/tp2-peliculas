@@ -35,6 +35,7 @@ También se puede crear una cuenta nueva (queda con rol `user`) o entrar con Git
 | `rating` | número | de 0 a 10 |
 | `releaseDate` | fecha | fecha de estreno |
 | `watched` | booleano | si ya fue vista |
+| `active` | booleano | baja lógica: `false` = dada de baja (no se ve en la vista pública) |
 | `owner` / `ownerName` | texto | usuario que la cargó (lo completa el backend) |
 
 ## Roles y permisos
@@ -54,12 +55,15 @@ Las rutas de escritura de `/api/movies` están protegidas con `authMiddleware` +
 | GET | `/api/movies/:id` | público | 200, 400 (id inválido), 404 |
 | POST | `/api/movies` | admin | 201, 400 (Zod), 401, 403 |
 | PUT | `/api/movies/:id` | admin | 200, 400 (Zod), 401, 403, 404 |
-| PATCH | `/api/movies/:id` | admin | 200, 400 (Zod), 401, 403, 404 |
-| DELETE | `/api/movies/:id` | admin | 204, 400, 401, 403, 404 |
+| PATCH | `/api/movies/:id` | admin | 200, 400 (Zod), 401, 403, 404. Con `{ "active": true }` reactiva una película dada de baja |
+| DELETE | `/api/movies/:id` | admin | **baja lógica**: 200 con la película desactivada; 400, 401, 403, 404 |
+| DELETE | `/api/movies/:id?hard=true` | admin | **baja física**: 204 (se borra de la base); 400, 401, 403, 404 |
 
 `GET /api/movies` acepta paginación, búsqueda, filtros y orden:
 `?page=1&limit=12&search=nolan&genre=drama&watched=true&sortBy=rating&sortOrder=desc`
 (`sortBy`: `createdAt`, `title`, `releaseDate`, `rating` o `durationMin`).
+
+La vista pública solo devuelve películas activas. Un admin puede agregar `status=inactive` o `status=all` para ver también las dadas de baja.
 
 ### Asistente — extra con LangChain (clases 14 y 15)
 

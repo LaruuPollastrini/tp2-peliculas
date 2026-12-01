@@ -1,5 +1,5 @@
-// Hook compartido por el catalogo, "Mis peliculas" y el panel admin:
-// lee page/search/genre/watched/sort de la URL y los convierte en la query del backend.
+// Hook compartido por el catalogo y el panel admin:
+// lee page/search/genre/watched/sort/status de la URL y los convierte en la query del backend.
 import { useSearchParams } from "react-router";
 import type { FiltersValue } from "../components/MovieFilters";
 import type { MovieQuery } from "../types/movie";
@@ -15,6 +15,7 @@ export const useMovieListParams = (limit = 12) => {
     genre: searchParams.get("genre") ?? "",
     watched: searchParams.get("watched") ?? "",
     sort: searchParams.get("sort") ?? "createdAt:desc",
+    status: searchParams.get("status") ?? "",
   };
   const page = Math.max(1, Number(searchParams.get("page")) || 1);
 
@@ -28,6 +29,8 @@ export const useMovieListParams = (limit = 12) => {
     watched: filters.watched === "true" || filters.watched === "false" ? filters.watched : undefined,
     sortBy: SORT_FIELDS.find((f) => f === sortBy),
     sortOrder: sortOrder === "asc" || sortOrder === "desc" ? sortOrder : undefined,
+    // Sin status el backend devuelve las activas. Para un user el backend lo ignora igual.
+    status: filters.status === "inactive" || filters.status === "all" ? filters.status : undefined,
   };
 
   // Al cambiar un filtro se vuelve a la pagina 1.
@@ -37,6 +40,7 @@ export const useMovieListParams = (limit = 12) => {
     if (next.genre) params.set("genre", next.genre);
     if (next.watched) params.set("watched", next.watched);
     if (next.sort && next.sort !== "createdAt:desc") params.set("sort", next.sort);
+    if (next.status) params.set("status", next.status);
     setSearchParams(params);
   };
 

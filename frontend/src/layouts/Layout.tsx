@@ -22,7 +22,7 @@ export const Layout = () => {
       alert(error.message ?? "No se pudo cerrar sesión");
       return;
     }
-    window.location.replace("/login");
+    window.location.replace("/"); // consigna: cerrar sesion redirige a la pagina de inicio
   };
 
   return (

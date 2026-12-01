@@ -21,6 +21,19 @@ export async function authMiddleware(req: Request, res: Response, next: NextFunc
   }
 }
 
+// optionalAuth: para rutas PUBLICAS que muestran algo distinto si quien pide es admin
+// (por ejemplo, las peliculas dadas de baja logica). Si hay sesion setea req.user; si no, sigue igual.
+// Nunca responde 401.
+export async function optionalAuth(req: Request, _res: Response, next: NextFunction): Promise<void> {
+  try {
+    const session = await auth.api.getSession({ headers: fromNodeHeaders(req.headers) });
+    if (session) req.user = session.user;
+  } catch (error) {
+    console.error("[auth] error reading optional session:", error);
+  }
+  next();
+}
+
 // requireRole: siempre se usa DESPUES de authMiddleware, asume que req.user ya esta seteado.
 export function requireRole(...rolesPermitidos: UserRole[]) {
   return (req: Request, res: Response, next: NextFunction): void => {

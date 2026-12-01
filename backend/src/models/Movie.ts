@@ -24,6 +24,7 @@ export interface IMovie {
   rating: number; // numero (0 a 10)
   releaseDate: Date; // fecha
   watched: boolean; // booleano
+  active: boolean; // baja logica: false = desactivada (no se ve en la vista publica)
   owner: string; // id del usuario de Better Auth que la creo
   ownerName: string; // nombre del creador, para mostrarlo sin consultar la coleccion user
 }
@@ -77,6 +78,12 @@ const movieSchema = new Schema<IMovieDocument>(
     watched: {
       type: Boolean,
       default: false,
+    },
+    // Baja logica: DELETE /api/movies/:id la marca como inactiva en vez de borrarla.
+    active: {
+      type: Boolean,
+      default: true,
+      index: true,
     },
     owner: {
       type: String,
