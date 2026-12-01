@@ -4,7 +4,6 @@
 //   - Lectura: publica.
 //   - Crear / editar / eliminar: solo admin (authMiddleware + requireRole("admin")). El admin puede
 //     modificar CUALQUIER pelicula.
-// El opcional "registros propios" vive aparte, en my-movies.routes.ts.
 import { Router } from "express";
 import {
   listMovies,

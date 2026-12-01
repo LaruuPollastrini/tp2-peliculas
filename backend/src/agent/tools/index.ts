@@ -2,10 +2,9 @@
 // Lo que NO esta en esta lista, el modelo no lo puede hacer (ej: editar peliculas o cambiar roles).
 import {
   listMoviesTool,
-  listMyMoviesTool,
   getMovieByIdTool,
   createMovieTool,
   deleteMovieTool,
 } from "./movies.tools.js";
 
-export const tools = [listMoviesTool, listMyMoviesTool, getMovieByIdTool, createMovieTool, deleteMovieTool];
+export const tools = [listMoviesTool, getMovieByIdTool, createMovieTool, deleteMovieTool];

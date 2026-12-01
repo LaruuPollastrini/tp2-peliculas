@@ -1,6 +1,6 @@
 # Películas — TP2
 
-Aplicación full stack para gestionar un **catálogo de películas**, con autenticación (email/contraseña, GitHub y Google), roles `user` / `admin`, registros propios por usuario y un asistente con IA (LangChain + Groq).
+Aplicación full stack para gestionar un **catálogo de películas**, con autenticación (email/contraseña, GitHub y Google), roles `user` / `admin` y un asistente con IA (LangChain + Groq).
 
 Hecha a partir del repositorio de la materia ([T-Arias/mdw-2026](https://github.com/T-Arias/mdw-2026)), con la misma estructura `backend/` + `frontend/`.
 
@@ -39,10 +39,10 @@ También se puede crear una cuenta nueva (queda con rol `user`) o entrar con Git
 
 ## Roles y permisos
 
-- **user** (rol por defecto de todo usuario que se registra): **lee** el catálogo (`/api/movies`). Además, en "Mis películas" (`/api/my-movies`) puede cargar películas que quedan a su nombre y editar o eliminar **solo las suyas**.
+- **user** (rol por defecto de todo usuario que se registra): **lee** el catálogo (`/api/movies`). Si intenta crear, editar o eliminar, recibe 403.
 - **admin**: crea, edita y elimina **cualquier** película (`/api/movies`), crea usuarios y cambia roles.
 
-Las rutas de escritura de `/api/movies` están protegidas con `authMiddleware` + `requireRole("admin")`. El opcional de registros propios está en un recurso aparte (`/api/my-movies`), así el CRUD principal queda tal como pide la consigna.
+Las rutas de escritura de `/api/movies` están protegidas con `authMiddleware` + `requireRole("admin")`.
 
 ## Endpoints de la API
 
@@ -60,16 +60,6 @@ Las rutas de escritura de `/api/movies` están protegidas con `authMiddleware` +
 `GET /api/movies` acepta paginación, búsqueda, filtros y orden:
 `?page=1&limit=12&search=nolan&genre=drama&watched=true&sortBy=rating&sortOrder=desc`
 (`sortBy`: `createdAt`, `title`, `releaseDate`, `rating` o `durationMin`).
-
-### Mis películas — opcional "registros propios"
-
-| Método | Ruta | Rol requerido | Detalle |
-|---|---|---|---|
-| GET | `/api/my-movies` | user o admin | solo las del usuario logueado (mismos filtros que `/api/movies`) |
-| GET | `/api/my-movies/:id` | user o admin (dueño) | 403 si no es suya |
-| POST | `/api/my-movies` | user o admin | queda a su nombre (201) |
-| PUT / PATCH | `/api/my-movies/:id` | user o admin (dueño) | 403 si no es suya |
-| DELETE | `/api/my-movies/:id` | user o admin (dueño) | 403 si no es suya |
 
 ### Asistente — extra con LangChain (clases 14 y 15)
 
@@ -103,8 +93,7 @@ Las rutas de escritura de `/api/movies` están protegidas con `authMiddleware` +
 - Sesión con `useSession()`: se mantiene al recargar (F5).
 
 **Opcionales**
-- Paginación, búsqueda y filtros (género, vista/sin ver, orden) en el catálogo, el panel admin y "Mis películas".
-- Registros propios: cada usuario gestiona solo sus películas en "Mis películas".
+- Paginación, búsqueda y filtros (género, vista/sin ver, orden) en el catálogo y el panel admin.
 - Login con Google, publicado para cualquier cuenta.
 - Página de usuarios (`/admin/usuarios`): el admin crea usuarios y cambia roles con `authClient.admin.setRole`.
 
@@ -216,9 +205,9 @@ tp2-peliculas/
 │       ├── config/         conexión a MongoDB
 │       ├── controllers/    capa HTTP
 │       ├── lib/            Better Auth
-│       ├── middlewares/    authMiddleware, requireRole, requireMovieOwner, validate
+│       ├── middlewares/    authMiddleware, requireRole, validate
 │       ├── models/         Movie (Mongoose)
-│       ├── routes/         /movies, /my-movies, /agent
+│       ├── routes/         /movies, /agent
 │       ├── schemas/        Zod
 │       └── services/       lógica de negocio y acceso a datos
 └── frontend/
@@ -226,7 +215,7 @@ tp2-peliculas/
         ├── components/     tarjetas, filtros, paginación, formularios
         ├── layouts/        encabezado y navegación según rol
         ├── lib/            axios, auth-client, SSE
-        ├── pages/          catálogo, detalle, login, registro, mis películas, admin, asistente
+        ├── pages/          catálogo, detalle, login, registro, admin, asistente
         ├── router/         rutas públicas, privadas y por rol
         ├── schemas/        Zod de los formularios
         └── store/          Redux Toolkit + RTK Query

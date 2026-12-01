@@ -46,24 +46,6 @@ export const moviesApi = createApi({
       query: (id) => ({ url: `/movies/${id}`, method: "DELETE" }),
       invalidatesTags: ["Movies"],
     }),
-
-    // ---- /api/my-movies: opcional "registros propios" (cualquier usuario logueado) ----
-    getMyMovies: build.query<Paginated<Movie>, MovieQuery>({
-      query: (query) => ({ url: "/my-movies", params: cleanParams(query) }),
-      providesTags: ["Movies"],
-    }),
-    createMyMovie: build.mutation<Movie, MovieFormValues>({
-      query: (data) => ({ url: "/my-movies", method: "POST", data }),
-      invalidatesTags: ["Movies"],
-    }),
-    updateMyMovie: build.mutation<Movie, { id: string; values: MovieFormValues }>({
-      query: ({ id, values }) => ({ url: `/my-movies/${id}`, method: "PUT", data: values }),
-      invalidatesTags: ["Movies"],
-    }),
-    deleteMyMovie: build.mutation<void, string>({
-      query: (id) => ({ url: `/my-movies/${id}`, method: "DELETE" }),
-      invalidatesTags: ["Movies"],
-    }),
   }),
 });
 
@@ -73,8 +55,4 @@ export const {
   useCreateMovieMutation,
   useUpdateMovieMutation,
   useDeleteMovieMutation,
-  useGetMyMoviesQuery,
-  useCreateMyMovieMutation,
-  useUpdateMyMovieMutation,
-  useDeleteMyMovieMutation,
 } = moviesApi;
