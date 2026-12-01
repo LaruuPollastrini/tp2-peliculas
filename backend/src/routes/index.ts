@@ -1,11 +1,13 @@
 // Junta todos los routers de la API (montados en /api). Las entidades nuevas se montan aca, no en server.ts.
 import { Router } from "express";
 import moviesRouter from "./movies.routes.js";
+import screeningsRouter from "./screenings.routes.js";
 import agentRouter from "./agent.routes.js";
 
 const router = Router();
 
 router.use("/movies", moviesRouter); // CRUD de la consigna (escritura solo admin)
+router.use("/screenings", screeningsRouter); // modelo Funciones (Nacho Abranchuk)
 router.use("/agent", agentRouter); // extra: agente con LangChain (clase 14)
 
 export default router;

@@ -38,6 +38,23 @@ También se puede crear una cuenta nueva (queda con rol `user`) o entrar con Git
 | `active` | booleano | baja lógica: `false` = dada de baja (no se ve en la vista pública) |
 | `owner` / `ownerName` | texto | usuario que la cargó (lo completa el backend) |
 
+## El segundo modelo: Función (`Screening`) — a cargo de Nacho Abranchuk
+
+Una función es la proyección de una película en una sala, en una fecha y hora, con su mapa de asientos.
+
+| Campo | Tipo | Detalle |
+|---|---|---|
+| `movie` | referencia | película que se proyecta (`Movie`) |
+| `room` | texto | sala, máx. 40 caracteres (ej. "Sala 2") |
+| `startsAt` | fecha | fecha y hora de la función |
+| `price` | número | precio de la entrada |
+| `format` | texto (enum) | `2D`, `3D` o `IMAX` |
+| `subtitled` | booleano | si es subtitulada |
+| `rows` / `seatsPerRow` | número | tamaño de la sala: hasta 20 filas (A a T) y 30 asientos por fila |
+| `occupiedSeats` | lista de texto | asientos ocupados, ej. `["A3", "C7"]` |
+| `active` | booleano | baja lógica |
+| `availableSeats` | número (calculado) | `rows × seatsPerRow − ocupados` |
+
 ## Roles y permisos
 
 - **user** (rol por defecto de todo usuario que se registra): **lee** el catálogo (`/api/movies`). Si intenta crear, editar o eliminar, recibe 403.
@@ -64,6 +81,20 @@ Las rutas de escritura de `/api/movies` están protegidas con `authMiddleware` +
 (`sortBy`: `createdAt`, `title`, `releaseDate`, `rating` o `durationMin`).
 
 La vista pública solo devuelve películas activas. Un admin puede agregar `status=inactive` o `status=all` para ver también las dadas de baja.
+
+### Funciones — modelo de Nacho Abranchuk
+
+| Método | Ruta | Rol requerido | Respuestas |
+|---|---|---|---|
+| GET | `/api/screenings` | público | 200, 400 (query inválida) |
+| GET | `/api/screenings/:id` | público | 200, 400 (id inválido), 404 |
+| POST | `/api/screenings` | admin | 201, 400 (Zod, película inexistente, asientos fuera de la sala), 401, 403 |
+| PUT | `/api/screenings/:id` | admin | 200, 400, 401, 403, 404 |
+| PATCH | `/api/screenings/:id` | admin | 200, 400, 401, 403, 404. Con `{ "occupiedSeats": [...] }` actualiza el mapa de asientos; con `{ "active": true }` reactiva |
+| DELETE | `/api/screenings/:id` | admin | **baja lógica**: 200; 400, 401, 403, 404 |
+| DELETE | `/api/screenings/:id?hard=true` | admin | **baja física**: 204; 400, 401, 403, 404 |
+
+`GET /api/screenings` acepta paginación y filtros: `?page=1&limit=12&movie=<id>&format=3D&from=2026-12-01&sortOrder=asc`. La vista pública solo muestra funciones activas de películas activas; un admin puede agregar `status=inactive` o `status=all`.
 
 ### Asistente — extra con LangChain (clases 14 y 15)
 
@@ -211,7 +242,7 @@ tp2-peliculas/
 │       ├── lib/            Better Auth
 │       ├── middlewares/    authMiddleware, requireRole, validate
 │       ├── models/         Movie (Mongoose)
-│       ├── routes/         /movies, /agent
+│       ├── routes/         /movies, /screenings, /agent
 │       ├── schemas/        Zod
 │       └── services/       lógica de negocio y acceso a datos
 └── frontend/
