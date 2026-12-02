@@ -64,6 +64,8 @@ Las rutas de escritura de `/api/movies` están protegidas con `authMiddleware` +
 
 ## Endpoints de la API
 
+> **Documentación interactiva (Swagger 2.0):** [`/api/docs`](https://tp2-peliculas-api-8x4h.onrender.com/api/docs), con la especificación en [`/api/docs/swagger.json`](https://tp2-peliculas-api-8x4h.onrender.com/api/docs/swagger.json). En local: http://localhost:3000/api/docs. Si iniciaste sesión como admin en el mismo navegador, "Try it out" también funciona en los endpoints protegidos.
+
 ### Películas — CRUD de la consigna
 
 | Método | Ruta | Rol requerido | Respuestas |
@@ -264,7 +266,8 @@ tp2-peliculas/
 │       ├── lib/            Better Auth
 │       ├── middlewares/    authMiddleware, requireRole, validate
 │       ├── models/         Movie (Mongoose)
-│       ├── routes/         /movies, /screenings, /agent
+│       ├── docs/           especificación Swagger 2.0 (un archivo por modelo)
+│       ├── routes/         /movies, /screenings, /agent, /docs
 │       ├── schemas/        Zod
 │       └── services/       lógica de negocio y acceso a datos
 └── frontend/
