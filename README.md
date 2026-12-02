@@ -35,6 +35,7 @@ También se puede crear una cuenta nueva (queda con rol `user`) o entrar con Git
 | `rating` | número | de 0 a 10 |
 | `releaseDate` | fecha | fecha de estreno |
 | `watched` | booleano | si ya fue vista |
+| `posterUrl` | texto (URL) | opcional: URL pública del póster en el almacenamiento externo (la imagen no se guarda en MongoDB) |
 | `active` | booleano | baja lógica: `false` = dada de baja (no se ve en la vista pública) |
 | `owner` / `ownerName` | texto | usuario que la cargó (lo completa el backend) |
 
@@ -97,6 +98,14 @@ La vista pública solo devuelve películas activas. Un admin puede agregar `stat
 | DELETE | `/api/screenings/:id?hard=true` | admin | **baja física**: 204; 400, 401, 403, 404 |
 
 `GET /api/screenings` acepta paginación y filtros: `?page=1&limit=12&movie=<id>&format=3D&from=2026-12-01&sortOrder=asc`. La vista pública solo muestra funciones activas de películas activas; un admin puede agregar `status=inactive` o `status=all`.
+
+### Imágenes — pósters en almacenamiento externo
+
+| Método | Ruta | Rol requerido | Detalle |
+|---|---|---|---|
+| POST | `/api/uploads/poster` | admin | `multipart/form-data` con el campo `poster` (JPG, PNG o WebP, hasta 2 MB) → 201 `{ url }`; 400, 401, 403, 502, 503 |
+
+La imagen se sube a **Supabase Storage** (compatible con S3: con las mismas variables sirve Amazon S3 o Cloudflare R2) y en MongoDB se guarda **solo la URL**, en `posterUrl` de la película. Al cambiar o quitar el póster, o con la baja física de la película, la imagen anterior se borra del bucket.
 
 ### Asistente — extra con LangChain (clases 14 y 15)
 
@@ -210,6 +219,9 @@ Vite redirige `/api` al backend (proxy en `vite.config.ts`), así que el front y
 | `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | cliente OAuth de Google |
 | `GROQ_API_KEY` | API key de Groq para el asistente |
 | `GROQ_MODEL` | modelo de Groq con tool calling (por defecto `openai/gpt-oss-20b`) |
+| `S3_ENDPOINT` / `S3_REGION` | endpoint S3 del almacenamiento de imágenes (Supabase Storage → S3 Connection) |
+| `S3_BUCKET` / `S3_PUBLIC_URL` | bucket **público** de los pósters y su URL pública |
+| `S3_ACCESS_KEY_ID` / `S3_SECRET_ACCESS_KEY` | claves de acceso S3 (Supabase → S3 Access Keys) |
 
 Generar el secret:
 

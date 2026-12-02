@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { GENRES } from "../models/Movie.js";
+import { isOwnImageUrl } from "../lib/storage.js";
 
 export const ALLOWED_SORT_FIELDS = ["createdAt", "title", "releaseDate", "rating", "durationMin"] as const;
 
@@ -51,6 +52,12 @@ export const createMovieSchema = z.object({
   // Acepta "2010-07-16" o un ISO completo y lo convierte a Date.
   releaseDate: z.coerce.date({ error: "La fecha de estreno no es valida" }),
   watched: z.boolean({ error: "watched debe ser true o false" }).optional(),
+  // URL que devuelve POST /api/uploads/poster. Solo se aceptan URLs de nuestro bucket. null = quitar el poster.
+  posterUrl: z
+    .url({ error: "posterUrl debe ser una URL" })
+    .refine(isOwnImageUrl, { error: "El poster tiene que subirse con POST /api/uploads/poster" })
+    .nullable()
+    .optional(),
 });
 
 // Editar: todos los campos opcionales, pero al menos uno. "active" permite reactivar una pelicula

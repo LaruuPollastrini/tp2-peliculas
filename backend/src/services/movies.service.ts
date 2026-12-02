@@ -3,6 +3,7 @@
 import { QueryFilter } from "mongoose";
 import Movie, { IMovieDocument } from "../models/Movie.js";
 import { escapeRegex } from "../lib/escape-regex.js";
+import { deleteImageByUrl } from "../lib/storage.js";
 import { CreateMovieInput, ListMoviesInput, UpdateMovieInput } from "../schemas/movie.schema.js";
 import { Paginated } from "../types/pagination.types.js";
 
@@ -49,8 +50,17 @@ export function createMovie(input: CreateMovieInput, owner: { id: string; name: 
   return Movie.create({ ...input, owner: owner.id, ownerName: owner.name });
 }
 
-export function updateMovie(id: string, input: UpdateMovieInput): Promise<IMovieDocument | null> {
-  return Movie.findByIdAndUpdate(id, input, { new: true, runValidators: true });
+export async function updateMovie(id: string, input: UpdateMovieInput): Promise<IMovieDocument | null> {
+  const previous = await Movie.findById(id).select("posterUrl");
+  if (!previous) return null;
+
+  const updated = await Movie.findByIdAndUpdate(id, input, { new: true, runValidators: true });
+
+  // Si se cambio o se quito el poster, el anterior ya no lo usa nadie: se borra del bucket.
+  if (input.posterUrl !== undefined && previous.posterUrl && previous.posterUrl !== input.posterUrl) {
+    await deleteImageByUrl(previous.posterUrl);
+  }
+  return updated;
 }
 
 // Baja logica: la pelicula queda en la base pero deja de verse en la vista publica.
@@ -59,6 +69,9 @@ export function deactivateMovie(id: string): Promise<IMovieDocument | null> {
 }
 
 // Baja fisica: se borra de la base y no se puede recuperar.
-export function deleteMovie(id: string): Promise<IMovieDocument | null> {
-  return Movie.findByIdAndDelete(id);
+// Tambien se borra su poster del bucket (en la baja logica no: la pelicula se puede reactivar).
+export async function deleteMovie(id: string): Promise<IMovieDocument | null> {
+  const deleted = await Movie.findByIdAndDelete(id);
+  if (deleted) await deleteImageByUrl(deleted.posterUrl);
+  return deleted;
 }

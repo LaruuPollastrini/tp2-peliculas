@@ -16,7 +16,7 @@ export class ScreeningValidationError extends Error {
 }
 
 // Campos de la pelicula que se devuelven junto con cada funcion.
-const MOVIE_FIELDS = "title director genre durationMin rating active";
+const MOVIE_FIELDS = "title director genre durationMin rating posterUrl active";
 
 export async function listScreenings(input: ListScreeningsInput): Promise<Paginated<IScreeningDocument>> {
   const { page, limit, movie, format, from, sortOrder, status } = input;

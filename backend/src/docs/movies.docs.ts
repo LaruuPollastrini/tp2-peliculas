@@ -27,6 +27,11 @@ const movieFields = {
   rating: { type: "number", minimum: 0, maximum: 10, example: 8.7 },
   releaseDate: { type: "string", format: "date", example: "2014-11-06", description: "Acepta AAAA-MM-DD o un ISO completo" },
   watched: { type: "boolean", example: true },
+  posterUrl: {
+    type: "string",
+    example: "https://uswupszqvinhqtowkjqx.supabase.co/storage/v1/object/public/posters/posters/9b1d.jpg",
+    description: "URL devuelta por POST /uploads/poster (null = sin poster). Solo se aceptan URLs del bucket propio",
+  },
 };
 
 const definitions = {
@@ -104,7 +109,9 @@ const paths = {
     post: {
       tags: [TAG],
       summary: "Crear una pelicula",
-      description: "Solo admin. Queda cargada a nombre del admin que la crea.",
+      description:
+        "Solo admin. Queda cargada a nombre del admin que la crea. Para el poster: primero POST /uploads/poster " +
+        "y despues mandar la URL en posterUrl.",
       security: withSession,
       parameters: [{ name: "body", in: "body", required: true, schema: { $ref: "#/definitions/MovieInput" } }],
       responses: {
@@ -134,7 +141,7 @@ const paths = {
       summary: "Eliminar una pelicula (baja logica o fisica)",
       description:
         "Solo admin. Sin parametros: baja logica (200; deja de verse en el catalogo y sus funciones salen de la cartelera). " +
-        "Con ?hard=true: baja fisica (204).",
+        "Con ?hard=true: baja fisica (204), que tambien borra el poster del almacenamiento externo.",
       security: withSession,
       parameters: [idParam, hardParam],
       responses: {
