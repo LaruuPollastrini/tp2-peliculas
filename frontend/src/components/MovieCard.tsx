@@ -3,6 +3,7 @@
 import { Link } from "react-router";
 import { GENRE_LABELS } from "../lib/genres";
 import type { Movie } from "../types/movie";
+import { Poster } from "./Poster";
 
 interface MovieCardProps {
   movie: Movie;
@@ -14,6 +15,7 @@ export const MovieCard = ({ movie }: MovieCardProps) => {
       to={`/movies/${movie._id}`}
       className="group flex flex-col rounded-md border border-sand bg-lino p-6 transition-colors hover:border-topo"
     >
+      <Poster url={movie.posterUrl} title={movie.title} className="mb-4 w-full" />
       <article className="flex flex-1 flex-col">
         <p className="text-xs text-topo">
           {GENRE_LABELS[movie.genre]}, {new Date(movie.releaseDate).getUTCFullYear()}

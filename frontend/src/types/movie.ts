@@ -12,6 +12,7 @@ export interface Movie {
   rating: number;
   releaseDate: string;
   watched: boolean;
+  posterUrl?: string | null; // URL del poster en el almacenamiento externo (null = sin poster)
   active?: boolean; // baja logica: false = desactivada (las viejas pueden no tener el campo)
   owner: string;
   ownerName: string;

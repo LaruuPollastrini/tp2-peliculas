@@ -1,5 +1,6 @@
-// Formulario de alta / edicion con React Hook Form + Zod. Lo usan el panel admin y "Mis peliculas".
-import { useForm } from "react-hook-form";
+// Formulario de alta / edicion con React Hook Form + Zod (panel admin). El poster lo sube PosterField
+// y el formulario guarda solo su URL (posterUrl).
+import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { getErrorMessage } from "../../lib/api";
 import { GENRES, GENRE_LABELS } from "../../lib/genres";
@@ -10,6 +11,7 @@ import {
   type MovieFormValues,
 } from "../../schemas/movie.schema";
 import type { Movie } from "../../types/movie";
+import { PosterField } from "./PosterField";
 
 interface MovieFormProps {
   movie: Movie | null; // null = alta; una pelicula = edicion
@@ -26,6 +28,8 @@ const FieldError = ({ message }: { message?: string }) =>
 export const MovieForm = ({ movie, onSave, onCancel }: MovieFormProps) => {
   const {
     register,
+    control,
+    watch,
     handleSubmit,
     reset,
     setError,
@@ -139,6 +143,13 @@ export const MovieForm = ({ movie, onSave, onCancel }: MovieFormProps) => {
         <input type="checkbox" {...register("watched")} />
         Ya la vi
       </label>
+
+      {/* Controller: PosterField no es un <input> comun, maneja su propio valor (la URL). */}
+      <Controller
+        name="posterUrl"
+        control={control}
+        render={({ field }) => <PosterField value={field.value} title={watch("title")} onChange={field.onChange} />}
+      />
 
       {errors.root?.server && (
         <p role="alert" className="text-sm text-red-600">

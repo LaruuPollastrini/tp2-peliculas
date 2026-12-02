@@ -2,14 +2,16 @@
 import { Link } from "react-router";
 import { formatPrice, formatShortDateTime } from "../lib/seats";
 import type { Screening } from "../types/screening";
+import { Poster } from "./Poster";
 
 export const ScreeningCard = ({ screening }: { screening: Screening }) => {
   const { movie } = screening;
   return (
     <Link
       to={`/funciones/${screening._id}`}
-      className="group flex flex-col rounded-md border border-sand bg-lino p-6 transition-colors hover:border-topo"
+      className="group flex gap-4 rounded-md border border-sand bg-lino p-6 transition-colors hover:border-topo"
     >
+      <Poster url={movie?.posterUrl} title={movie?.title ?? ""} showTitle={false} className="w-20" />
       <article className="flex flex-1 flex-col">
         <p className="text-xs text-topo">
           {screening.room}, {screening.format}

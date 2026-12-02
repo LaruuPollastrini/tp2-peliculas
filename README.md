@@ -148,6 +148,7 @@ La imagen se sube a **Supabase Storage** (compatible con S3: con las mismas vari
 - Panel admin (`/admin/funciones`): alta y edición con React Hook Form + Zod, editor de asientos (click para marcar libre u ocupado), baja lógica con reactivación y baja física, las dos con modal de confirmación.
 
 **Opcionales**
+- Pósters en almacenamiento externo: en el formulario de películas, "Subir póster" valida el archivo (JPG, PNG o WebP, hasta 2 MB), lo sube a Supabase Storage con `POST /api/uploads/poster` y guarda solo la URL en `posterUrl`. El póster se ve en el catálogo, el detalle de la película, la cartelera y el panel admin; si una película no tiene póster (o la imagen no carga) se muestra un recuadro con el título.
 - Paginación, búsqueda y filtros (género, vista/sin ver, orden) en el catálogo y el panel admin.
 - Login con Google, publicado para cualquier cuenta.
 - Panel de usuarios, roles y sesiones (`/admin/usuarios`), con el plugin admin de Better Auth:
