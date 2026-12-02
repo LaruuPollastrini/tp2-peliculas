@@ -2,9 +2,13 @@
 // Se arma juntando los paths y definitions de cada modulo (*.docs.ts): cada modelo documenta lo suyo.
 // La sirve docs.routes.ts en /api/docs (interfaz) y /api/docs/swagger.json (especificacion).
 import type { DocsModule } from "./common.js";
+import { moviesDocs } from "./movies.docs.js";
 import { screeningsDocs } from "./screenings.docs.js";
+import { agentDocs } from "./agent.docs.js";
+import { authDocs } from "./auth.docs.js";
 
-const modules: DocsModule[] = [screeningsDocs];
+// El orden define el orden de las secciones en /api/docs.
+const modules: DocsModule[] = [moviesDocs, screeningsDocs, agentDocs, ...authDocs];
 
 // Seguridad: Better Auth usa una cookie de sesion. Swagger 2.0 no tiene "in: cookie", asi que se declara
 // como header Cookie. Desde esta misma pagina no hace falta completarlo: el navegador manda la cookie solo.
@@ -66,7 +70,9 @@ export function buildSwaggerSpec() {
         "API REST del TP Final de Metodologías y Desarrollos Web (UAI 2026).\n\n" +
         "- Lectura pública; alta, modificación y bajas solo con rol **admin**.\n" +
         "- `DELETE` hace baja lógica por defecto y baja física con `?hard=true`.\n" +
-        "- Errores con el formato `{ success: false, error: { message, details? } }`.",
+        "- Errores con el formato `{ success: false, error: { message, details? } }` " +
+        "(los endpoints de Better Auth usan `{ code, message }`).\n" +
+        "- Fuera de `/api` hay un único endpoint: `GET /health`, que devuelve el estado del servidor.",
     },
     // Sin host ni schemes: Swagger UI usa el mismo servidor desde el que se abre la pagina
     // (localhost en desarrollo, Render en produccion).
