@@ -21,6 +21,17 @@ export type AgentEvent =
 const agent = createAgent({ model: llm, tools, systemPrompt: SYSTEM_PROMPT, contextSchema: agentContextSchema });
 
 // Para el log: los resultados de las tools pueden ser JSON largos.
+// El modelo no sabe que dia es: para "hoy", "mañana" o "el viernes" se lo decimos en el mensaje.
+// Va solo en el mensaje actual (no en el historial) y en hora de Argentina.
+const today = () =>
+  new Date().toLocaleDateString("es-AR", {
+    timeZone: "America/Argentina/Buenos_Aires",
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  });
+
 const preview = (text: string, max = 200) => (text.length > max ? `${text.slice(0, max)}… (${text.length} chars)` : text);
 
 // async generator: en vez de devolver la respuesta entera al final, va entregando eventos
@@ -41,7 +52,7 @@ export async function* streamAgent(
   // signal: si el usuario cierra la pestaña, se corta la llamada a Groq (no pagamos tokens de mas).
   const stream = await agent.stream(
     // Memoria corta: los mensajes anteriores (solo texto) van antes del mensaje nuevo.
-    { messages: [...history, { role: "user", content: message }] },
+    { messages: [...history, { role: "user", content: `[Hoy es ${today()}]\n${message}` }] },
     { streamMode: ["messages", "updates"], recursionLimit: 10, signal, context }
   );
 

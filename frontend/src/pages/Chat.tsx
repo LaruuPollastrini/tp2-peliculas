@@ -27,6 +27,8 @@ const TOOL_STATUS: Record<string, string> = {
   get_movie_by_id: "Buscando la película…",
   create_movie: "Cargando la película…",
   delete_movie: "Eliminando la película…",
+  list_screenings: "Buscando en la cartelera…",
+  get_screening_seats: "Mirando los asientos…",
 };
 
 const TOOL_DONE: Record<string, string> = {
@@ -34,12 +36,19 @@ const TOOL_DONE: Record<string, string> = {
   get_movie_by_id: "Consultó una película",
   create_movie: "Cargó una película",
   delete_movie: "Eliminó una película",
+  list_screenings: "Buscó en la cartelera",
+  get_screening_seats: "Consultó los asientos de una función",
 };
 
 // Cuantos mensajes anteriores se mandan: mas memoria = mas tokens del limite gratuito de Groq.
 const HISTORY_SIZE = 6;
 
-const EXAMPLES = ["¿Qué películas de ciencia ficción hay?", "¿Cuál es la película con mejor puntaje?", "¿Qué podés hacer?"];
+const EXAMPLES = [
+  "¿Qué películas de ciencia ficción hay?",
+  "¿Qué funciones hay mañana?",
+  "¿Quedan 2 asientos juntos para Interstellar?",
+  "¿Qué podés hacer?",
+];
 
 export const Chat = () => {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
@@ -137,7 +146,7 @@ export const Chat = () => {
           )}
         </div>
         <p className="mt-1 text-sm text-topo">
-          Preguntá por el catálogo en tus palabras. Recuerda los últimos mensajes de esta conversación.
+          Preguntá por el catálogo y la cartelera en tus palabras. Recuerda los últimos mensajes de esta conversación.
         </p>
       </div>
 
@@ -180,15 +189,14 @@ export const Chat = () => {
                 </div>
               )}
               {/* overflow-x-auto: una tabla ancha scrollea adentro de la burbuja en el celular */}
-              <div
-                className={`max-w-full overflow-x-auto rounded-md border border-sand bg-arena px-3 py-2 text-cafe ${MARKDOWN_STYLES}`}
-              >
-                {m.text ? (
-                  <Markdown remarkPlugins={[remarkGfm]}>{m.text}</Markdown>
-                ) : (
-                  loading && i === messages.length - 1 && "…"
-                )}
-              </div>
+              {/* Sin texto y sin cargar (ej: error de Groq) no se muestra una burbuja vacia. */}
+              {(m.text || (loading && i === messages.length - 1)) && (
+                <div
+                  className={`max-w-full overflow-x-auto rounded-md border border-sand bg-arena px-3 py-2 text-cafe ${MARKDOWN_STYLES}`}
+                >
+                  {m.text ? <Markdown remarkPlugins={[remarkGfm]}>{m.text}</Markdown> : "…"}
+                </div>
+              )}
             </li>
           )
         )}

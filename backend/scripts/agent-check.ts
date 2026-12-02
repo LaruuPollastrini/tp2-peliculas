@@ -47,6 +47,26 @@ try {
   );
   assert.equal(typeof JSON.parse(nullResult).total, "number", "filtros en null deberian ignorarse");
   console.log("[agent-check] OK: filtros en null se ignoran");
+
+  // 4. Funciones (solo lectura): cartelera y asientos libres de una funcion.
+  const [screeningsResult] = await runWithFakeModel(
+    [{ name: "list_screenings", args: { title: null, date: null, format: null } }],
+    commonUser
+  );
+  const cartelera = JSON.parse(screeningsResult);
+  assert.equal(typeof cartelera.total, "number");
+  console.log(`[agent-check] OK: list_screenings devolvio ${cartelera.total} funciones proximas`);
+
+  if (cartelera.screenings.length > 0) {
+    const first = cartelera.screenings[0];
+    const [seatsResult] = await runWithFakeModel([{ name: "get_screening_seats", args: { id: first.id } }], commonUser);
+    const seats = JSON.parse(seatsResult);
+    assert.equal(seats.freeSeats, first.freeSeats);
+    assert.equal(Object.keys(seats.freeSeatsByRow).length, seats.rows);
+    console.log(`[agent-check] OK: get_screening_seats → ${seats.freeSeats} libres en ${seats.rows} filas (fila A: ${seats.freeSeatsByRow.A})`);
+  } else {
+    console.log("[agent-check] (sin funciones proximas: correr npm run seed para probar get_screening_seats)");
+  }
 } finally {
   await disconnectMongoDB();
 }
