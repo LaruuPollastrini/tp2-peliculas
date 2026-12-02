@@ -5,6 +5,7 @@ import { getErrorMessage } from "../lib/api";
 import { formatDateTime, formatPrice } from "../lib/seats";
 import { useGetScreeningByIdQuery } from "../store/api";
 import { SeatMap } from "../components/SeatMap";
+import { Poster } from "../components/Poster";
 
 export const ScreeningDetail = () => {
   const { id } = useParams<{ id: string }>();
@@ -27,20 +28,25 @@ export const ScreeningDetail = () => {
 
   return (
     <section className="flex flex-col gap-6 rounded-md border border-sand bg-lino p-6">
-      <div>
-        <Link to="/funciones" className="text-sm text-topo underline">
-          Volver a la cartelera
-        </Link>
-        <h2 className="mt-2 font-serif text-5xl font-medium text-cafe">
-          {screening.movie ? (
-            <Link to={`/movies/${screening.movie._id}`} className="hover:underline">
-              {screening.movie.title}
-            </Link>
-          ) : (
-            "Película no disponible"
-          )}
-        </h2>
-        <p className="mt-1 text-topo first-letter:uppercase">{formatDateTime(screening.startsAt)} hs</p>
+      <div className="flex gap-5">
+        {screening.movie && (
+          <Poster url={screening.movie.posterUrl} title={screening.movie.title} className="w-24 sm:w-32" />
+        )}
+        <div>
+          <Link to="/funciones" className="text-sm text-topo underline">
+            Volver a la cartelera
+          </Link>
+          <h2 className="mt-2 font-serif text-5xl font-medium text-cafe">
+            {screening.movie ? (
+              <Link to={`/movies/${screening.movie._id}`} className="hover:underline">
+                {screening.movie.title}
+              </Link>
+            ) : (
+              "Película no disponible"
+            )}
+          </h2>
+          <p className="mt-1 text-topo first-letter:uppercase">{formatDateTime(screening.startsAt)} hs</p>
+        </div>
       </div>
 
       <dl className="grid grid-cols-2 gap-2 text-sm sm:max-w-md">

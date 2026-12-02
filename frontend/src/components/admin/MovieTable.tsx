@@ -4,6 +4,7 @@
 import { Link } from "react-router";
 import { GENRE_LABELS } from "../../lib/genres";
 import type { Movie } from "../../types/movie";
+import { Poster } from "../Poster";
 
 interface MovieTableProps {
   movies: Movie[];
@@ -30,20 +31,23 @@ export const MovieTable = ({
         const inactive = movie.active === false;
         return (
           <li key={movie._id} className="flex flex-wrap items-center justify-between gap-4 px-4 py-3">
-            <div className={inactive ? "opacity-60" : ""}>
-              <div className="flex flex-wrap items-baseline gap-2">
-                <Link to={`/movies/${movie._id}`} className="font-serif text-xl font-medium text-cafe hover:underline">
-                  {movie.title} ({new Date(movie.releaseDate).getUTCFullYear()})
-                </Link>
-                {inactive && (
-                  <span className="rounded bg-sand-soft px-2 py-0.5 text-xs text-cafe">Dada de baja</span>
-                )}
+            <div className={`flex items-center gap-3 ${inactive ? "opacity-60" : ""}`}>
+              <Poster url={movie.posterUrl} title={movie.title} showTitle={false} className="w-10" />
+              <div>
+                <div className="flex flex-wrap items-baseline gap-2">
+                  <Link to={`/movies/${movie._id}`} className="font-serif text-xl font-medium text-cafe hover:underline">
+                    {movie.title} ({new Date(movie.releaseDate).getUTCFullYear()})
+                  </Link>
+                  {inactive && (
+                    <span className="rounded bg-sand-soft px-2 py-0.5 text-xs text-cafe">Dada de baja</span>
+                  )}
+                </div>
+                <p className="text-sm text-topo">
+                  {movie.director}, {GENRE_LABELS[movie.genre]}, {movie.rating.toFixed(1)} / 10,{" "}
+                  {movie.watched ? "vista" : "sin ver"}
+                  {showOwner && `. Cargada por ${movie.ownerName}`}
+                </p>
               </div>
-              <p className="text-sm text-topo">
-                {movie.director}, {GENRE_LABELS[movie.genre]}, {movie.rating.toFixed(1)} / 10,{" "}
-                {movie.watched ? "vista" : "sin ver"}
-                {showOwner && `. Cargada por ${movie.ownerName}`}
-              </p>
             </div>
             <div className="flex flex-wrap gap-2">
               <button type="button" onClick={() => onEdit(movie)} className={buttonClass}>

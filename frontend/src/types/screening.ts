@@ -11,6 +11,7 @@ export interface ScreeningMovie {
   genre: Genre;
   durationMin: number;
   rating: number;
+  posterUrl?: string | null;
   active?: boolean;
 }
 

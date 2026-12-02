@@ -25,6 +25,8 @@ export const movieSchema = z.object({
   // <input type="date"> devuelve "AAAA-MM-DD" (o "" si esta vacio).
   releaseDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, { error: "La fecha de estreno es obligatoria" }),
   watched: z.boolean(),
+  // URL que devolvio POST /api/uploads/poster (la sube PosterField). null = sin poster.
+  posterUrl: z.string().nullable(),
 });
 
 export type MovieFormValues = z.infer<typeof movieSchema>;
@@ -38,6 +40,7 @@ export const emptyMovie: MovieFormValues = {
   rating: NaN,
   releaseDate: "",
   watched: false,
+  posterUrl: null,
 };
 
 export const toMovieFormValues = (movie: Movie): MovieFormValues => ({
@@ -49,4 +52,5 @@ export const toMovieFormValues = (movie: Movie): MovieFormValues => ({
   rating: movie.rating,
   releaseDate: movie.releaseDate.slice(0, 10), // ISO -> "AAAA-MM-DD" para el input date
   watched: movie.watched,
+  posterUrl: movie.posterUrl ?? null,
 });
