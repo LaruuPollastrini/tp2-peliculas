@@ -9,6 +9,9 @@ import { Register } from "../pages/Register";
 import { Chat } from "../pages/Chat";
 import { AdminMovies } from "../pages/admin/AdminMovies";
 import { AdminUsers } from "../pages/admin/AdminUsers";
+import { AdminScreenings } from "../pages/admin/AdminScreenings";
+import { Screenings } from "../pages/Screenings";
+import { ScreeningDetail } from "../pages/ScreeningDetail";
 import { Forbidden } from "../pages/Forbidden";
 import { Privacy, Terms } from "../pages/Legal";
 import { NotFound } from "../pages/NotFound";
@@ -28,6 +31,8 @@ export const router = createBrowserRouter([
       // Publicas
       { path: "home", element: <Home /> },
       { path: "movies/:id", element: <MovieDetail /> },
+      { path: "funciones", element: <Screenings /> },
+      { path: "funciones/:id", element: <ScreeningDetail /> },
       { path: "sin-permisos", element: <Forbidden /> },
       { path: "privacidad", element: <Privacy /> },
       { path: "terminos", element: <Terms /> },
@@ -48,6 +53,7 @@ export const router = createBrowserRouter([
             path: "admin",
             children: [
               { index: true, element: <AdminMovies /> },
+              { path: "funciones", element: <AdminScreenings /> },
               { path: "usuarios", element: <AdminUsers /> },
             ],
           },

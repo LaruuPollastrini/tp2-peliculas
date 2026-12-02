@@ -36,6 +36,9 @@ export const Layout = () => {
             <NavLink to="/home" className={navClass}>
               Catálogo
             </NavLink>
+            <NavLink to="/funciones" className={navClass}>
+              Cartelera
+            </NavLink>
             {user && (
               <NavLink to="/asistente" className={navClass}>
                 Asistente
@@ -45,6 +48,9 @@ export const Layout = () => {
               <>
                 <NavLink to="/admin" end className={navClass}>
                   Administrar
+                </NavLink>
+                <NavLink to="/admin/funciones" className={navClass}>
+                  Funciones
                 </NavLink>
                 <NavLink to="/admin/usuarios" className={navClass}>
                   Usuarios

@@ -127,6 +127,12 @@ La vista pública solo devuelve películas activas. Un admin puede agregar `stat
 - Formularios con React Hook Form + Zod, mostrando los errores de validación.
 - Sesión con `useSession()`: se mantiene al recargar (F5).
 
+**Funciones (modelo de Nacho Abranchuk)**
+- Cartelera pública (`/funciones`) con filtros por película y formato en la URL y paginación (`?page=&limit=`).
+- Detalle de función (`/funciones/:id`) con el mapa de la sala: asientos libres y ocupados (solo lectura).
+- En el detalle de cada película se listan sus próximas funciones.
+- Panel admin (`/admin/funciones`): alta y edición con React Hook Form + Zod, editor de asientos (click para marcar libre u ocupado), baja lógica con reactivación y baja física, las dos con modal de confirmación.
+
 **Opcionales**
 - Paginación, búsqueda y filtros (género, vista/sin ver, orden) en el catálogo y el panel admin.
 - Login con Google, publicado para cualquier cuenta.
