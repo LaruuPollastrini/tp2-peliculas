@@ -5,6 +5,7 @@ import { Link, Navigate, useLocation, useNavigate, type Location } from "react-r
 import { loginSchema, type LoginFormValues } from "../schemas/auth.schema";
 import { signIn, useSession } from "../lib/auth-client";
 import { SocialButtons } from "../components/SocialButtons";
+import { oauthErrorMessage } from "../lib/oauth-errors";
 
 export const Login = () => {
   const { data: session } = useSession();
@@ -44,7 +45,7 @@ export const Login = () => {
         <h2 className="mb-4 font-serif text-3xl font-medium text-cafe">Iniciar sesión</h2>
         {oauthError && (
           <p role="alert" className="mb-4 rounded bg-sand-soft p-3 text-sm text-cafe">
-            No se pudo iniciar sesión con el proveedor externo ({oauthError}).
+            {oauthErrorMessage(oauthError)}
           </p>
         )}
         <form onSubmit={handleSubmit(onSubmit)} noValidate className="flex flex-col gap-3">

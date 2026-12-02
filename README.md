@@ -157,7 +157,12 @@ La imagen se sube a **Supabase Storage** (compatible con S3: con las mismas vari
 - Pósters en almacenamiento externo: en el formulario de películas, "Subir póster" valida el archivo (JPG, PNG o WebP, hasta 2 MB), lo sube a Supabase Storage con `POST /api/uploads/poster` y guarda solo la URL en `posterUrl`. El póster se ve en el catálogo, el detalle de la película, la cartelera y el panel admin; si una película no tiene póster (o la imagen no carga) se muestra un recuadro con el título.
 - Paginación de Películas en backend y frontend: `GET /api/movies?page=&limit=` (límite máximo 50) responde `{ data, meta }`, con `total`, `totalPages`, `hasPrevPage` y `hasNextPage`. En el catálogo y el panel admin hay números de página (con "…" si son muchas), Anterior / Siguiente y un selector de "Mostrar 6, 12, 24 o 48 por página". La página y la cantidad quedan en la URL (`?page=2&limit=24`), así F5 o un link compartido muestran lo mismo; una página que no existe lleva a la última válida.
 - Búsqueda y filtros (género, vista/sin ver, orden) en el catálogo y el panel admin.
-- Login con Google, publicado para cualquier cuenta.
+- Login con Google en producción, publicado para cualquier cuenta (ver "Login con Google en producción" más abajo):
+  - siempre muestra el selector de cuentas de Google (`prompt: "select_account"`);
+  - si el email ya estaba registrado con contraseña, vincula las cuentas (`accountLinking`);
+  - los errores del proveedor (cancelar, sesión expirada, etc.) vuelven a `/login?error=<código>` con un mensaje entendible;
+  - los botones se deshabilitan mientras redirigen (evita dos flujos OAuth a la vez);
+  - la foto de perfil de Google o GitHub se muestra en el encabezado y en el panel de usuarios.
 - Panel de usuarios, roles y sesiones (`/admin/usuarios`), con el plugin admin de Better Auth:
   - crear usuarios (`authClient.admin.createUser`) y cambiar roles (`authClient.admin.setRole`);
   - ver las sesiones activas de cada usuario: dispositivo, IP, inicio y vencimiento (`authClient.admin.listUserSessions`);
@@ -243,6 +248,16 @@ Callbacks de OAuth (apuntan al **frontend**, que reenvía `/api` al backend):
 |---|---|---|
 | GitHub | `http://localhost:5173/api/auth/callback/github` | `https://tp2-peliculas-a2h2.onrender.com/api/auth/callback/github` |
 | Google | `http://localhost:5173/api/auth/callback/google` | `https://tp2-peliculas-a2h2.onrender.com/api/auth/callback/google` |
+
+### Login con Google en producción
+
+1. **Google Cloud Console → APIs y servicios → Credenciales → ID de cliente de OAuth** (tipo "Aplicación web"):
+   - Orígenes autorizados de JavaScript: `https://tp2-peliculas-a2h2.onrender.com`
+   - URI de redireccionamiento autorizados: `https://tp2-peliculas-a2h2.onrender.com/api/auth/callback/google`
+2. **Pantalla de consentimiento de OAuth**: estado de publicación **"En producción"** (si queda en "Prueba", solo pueden entrar los usuarios de prueba cargados a mano).
+3. En **Render → tp2-peliculas-api → Environment**: `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` y `BETTER_AUTH_URL=https://tp2-peliculas-a2h2.onrender.com` (la URL del **frontend**: el callback llega por el rewrite `/api/*`).
+
+En local se usa otro cliente de OAuth, con `http://localhost:5173` en los mismos campos.
 
 ## Deploy en Render
 
