@@ -1,16 +1,24 @@
 // Page: ruta publica "/home". Catalogo con busqueda, filtros y paginacion (GET /api/movies).
 import { getErrorMessage } from "../lib/api";
-import { useMovieListParams } from "../lib/use-movie-list-params";
+import { LIMIT_OPTIONS, useMovieListParams } from "../lib/use-movie-list-params";
+import { usePageGuard } from "../lib/use-page-guard";
 import { useGetMoviesQuery } from "../store/api";
 import { MovieCard } from "../components/MovieCard";
 import { MovieFilters } from "../components/MovieFilters";
 import { Pagination } from "../components/Pagination";
 
 export const Home = () => {
-  const { filters, query, setFilters, setPage } = useMovieListParams(12);
-  // Cada combinacion de filtros es una entrada distinta en la cache de RTK Query.
+  const { filters, query, page, limit, setFilters, setPage, setLimit } = useMovieListParams(12);
+  // Cada combinacion de filtros y pagina es una entrada distinta en la cache de RTK Query.
   const { data, isFetching, error } = useGetMoviesQuery(query);
   const movies = data?.data ?? [];
+  usePageGuard(page, data?.meta.totalPages, setPage);
+
+  // Al cambiar de pagina se vuelve arriba: si no, la pagina nueva empieza scrolleada al final.
+  const goToPage = (next: number) => {
+    setPage(next);
+    window.scrollTo({ top: 0 });
+  };
 
   return (
     <section className="flex flex-col gap-6">
@@ -42,7 +50,10 @@ export const Home = () => {
           page={data.meta.page}
           totalPages={data.meta.totalPages}
           total={data.meta.total}
-          onPageChange={setPage}
+          onPageChange={goToPage}
+          limit={limit}
+          limitOptions={LIMIT_OPTIONS}
+          onLimitChange={setLimit}
         />
       )}
     </section>

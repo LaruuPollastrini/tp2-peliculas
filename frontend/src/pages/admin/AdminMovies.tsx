@@ -4,7 +4,8 @@
 // Las dos pasan por una ventana modal de confirmacion.
 import { useState } from "react";
 import { getErrorMessage } from "../../lib/api";
-import { useMovieListParams } from "../../lib/use-movie-list-params";
+import { LIMIT_OPTIONS, useMovieListParams } from "../../lib/use-movie-list-params";
+import { usePageGuard } from "../../lib/use-page-guard";
 import type { MovieFormValues } from "../../schemas/movie.schema";
 import {
   useCreateMovieMutation,
@@ -24,8 +25,10 @@ import { ConfirmModal } from "../../components/ConfirmModal";
 type PendingDelete = { movie: Movie; hard: boolean } | null;
 
 export const AdminMovies = () => {
-  const { filters, query, setFilters, setPage } = useMovieListParams(10);
+  const { filters, query, page, limit, setFilters, setPage, setLimit } = useMovieListParams(12);
   const { data, error: loadError } = useGetMoviesQuery(query);
+  // Si se elimina la ultima pelicula de la ultima pagina, se pasa a la anterior en vez de quedar vacia.
+  usePageGuard(page, data?.meta.totalPages, setPage);
   const [createMovie] = useCreateMovieMutation();
   const [updateMovie] = useUpdateMovieMutation();
   const [deleteMovie, { isLoading: deleting }] = useDeleteMovieMutation();
@@ -97,6 +100,9 @@ export const AdminMovies = () => {
           totalPages={data.meta.totalPages}
           total={data.meta.total}
           onPageChange={setPage}
+          limit={limit}
+          limitOptions={LIMIT_OPTIONS}
+          onLimitChange={setLimit}
         />
       )}
 

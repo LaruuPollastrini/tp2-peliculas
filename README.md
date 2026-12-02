@@ -83,6 +83,12 @@ Las rutas de escritura de `/api/movies` están protegidas con `authMiddleware` +
 `?page=1&limit=12&search=nolan&genre=drama&watched=true&sortBy=rating&sortOrder=desc`
 (`sortBy`: `createdAt`, `title`, `releaseDate`, `rating` o `durationMin`).
 
+Respuesta paginada (igual en `/api/screenings`):
+
+```json
+{ "data": [ ... ], "meta": { "total": 10, "page": 1, "limit": 12, "totalPages": 1, "hasPrevPage": false, "hasNextPage": false } }
+```
+
 La vista pública solo devuelve películas activas. Un admin puede agregar `status=inactive` o `status=all` para ver también las dadas de baja.
 
 ### Funciones — modelo de Nacho Abranchuk
@@ -149,7 +155,8 @@ La imagen se sube a **Supabase Storage** (compatible con S3: con las mismas vari
 
 **Opcionales**
 - Pósters en almacenamiento externo: en el formulario de películas, "Subir póster" valida el archivo (JPG, PNG o WebP, hasta 2 MB), lo sube a Supabase Storage con `POST /api/uploads/poster` y guarda solo la URL en `posterUrl`. El póster se ve en el catálogo, el detalle de la película, la cartelera y el panel admin; si una película no tiene póster (o la imagen no carga) se muestra un recuadro con el título.
-- Paginación, búsqueda y filtros (género, vista/sin ver, orden) en el catálogo y el panel admin.
+- Paginación de Películas en backend y frontend: `GET /api/movies?page=&limit=` (límite máximo 50) responde `{ data, meta }`, con `total`, `totalPages`, `hasPrevPage` y `hasNextPage`. En el catálogo y el panel admin hay números de página (con "…" si son muchas), Anterior / Siguiente y un selector de "Mostrar 6, 12, 24 o 48 por página". La página y la cantidad quedan en la URL (`?page=2&limit=24`), así F5 o un link compartido muestran lo mismo; una página que no existe lleva a la última válida.
+- Búsqueda y filtros (género, vista/sin ver, orden) en el catálogo y el panel admin.
 - Login con Google, publicado para cualquier cuenta.
 - Panel de usuarios, roles y sesiones (`/admin/usuarios`), con el plugin admin de Better Auth:
   - crear usuarios (`authClient.admin.createUser`) y cambiar roles (`authClient.admin.setRole`);
