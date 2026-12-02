@@ -3,11 +3,12 @@ interface PaginationProps {
   totalPages: number;
   total: number;
   onPageChange: (page: number) => void;
+  label?: string; // que se cuenta: "películas", "funciones"...
 }
 
-export const Pagination = ({ page, totalPages, total, onPageChange }: PaginationProps) => {
+export const Pagination = ({ page, totalPages, total, onPageChange, label = "películas" }: PaginationProps) => {
   if (totalPages <= 1) {
-    return <p className="text-center text-sm text-topo">{total} películas</p>;
+    return <p className="text-center text-sm text-topo">{total} {label}</p>;
   }
 
   const buttonClass =
@@ -19,7 +20,7 @@ export const Pagination = ({ page, totalPages, total, onPageChange }: Pagination
         Anterior
       </button>
       <span className="text-sm text-topo">
-        Página {page} de {totalPages} ({total} películas)
+        Página {page} de {totalPages} ({total} {label})
       </span>
       <button
         type="button"
