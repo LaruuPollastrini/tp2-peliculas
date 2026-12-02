@@ -163,6 +163,14 @@ npm run create-user -- admin@peliculas.com Admin12345 "Admin" admin
 npm run create-user -- user@peliculas.com User12345 "Usuario" user
 ```
 
+Cargar los datos de ejemplo (10 películas y 3 funciones de cada una en los próximos días):
+
+```bash
+npm run seed
+```
+
+No borra nada: crea solo las películas que no existen (por título) y agrega funciones a las que no tienen funciones futuras. Se puede correr varias veces sin duplicar.
+
 Verificar las tools y los permisos del agente sin gastar Groq:
 
 ```bash
@@ -240,7 +248,7 @@ La primera regla hace que el front llame a la API por `/api` (no directo a la UR
 ```
 tp2-peliculas/
 ├── backend/
-│   ├── scripts/            create-user, agent-check
+│   ├── scripts/            create-user, seed, agent-check
 │   └── src/
 │       ├── agent/          LangChain: modelo, prompt, agente y tools
 │       ├── config/         conexión a MongoDB
