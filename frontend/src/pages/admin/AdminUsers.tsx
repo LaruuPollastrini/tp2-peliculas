@@ -1,6 +1,8 @@
 // Ruta privada por rol "/admin/usuarios" (solo admin). Gestion de usuarios:
 //   - crear usuarios (authClient.admin.createUser)
 //   - cambiar roles (authClient.admin.setRole) -> opcional "pagina de admin para cambiar roles"
+//   - ver y revocar sesiones (authClient.admin.listUserSessions / revokeUserSession) -> opcional
+//     "panel de administracion de sesiones y permisos"
 // Todo sale del plugin admin de Better Auth: el backend ya valida que quien llama sea admin.
 import { useCallback, useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
@@ -8,6 +10,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { authClient, useSession } from "../../lib/auth-client";
 import type { UserRole } from "../../types/auth";
+import { UserSessions } from "../../components/admin/UserSessions";
 
 type AdminUser = { id: string; name: string; email: string; role?: string | null };
 
@@ -120,6 +123,8 @@ export const AdminUsers = () => {
   const [users, setUsers] = useState<AdminUser[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [savingId, setSavingId] = useState<string | null>(null);
+  // Usuario cuyas sesiones estan desplegadas (una a la vez).
+  const [openSessionsId, setOpenSessionsId] = useState<string | null>(null);
 
   const loadUsers = useCallback(async () => {
     const { data, error } = await authClient.admin.listUsers({
@@ -148,10 +153,11 @@ export const AdminUsers = () => {
 
   return (
     <section className="rounded-md border border-sand bg-lino p-6">
-      <h2 className="mb-1 font-serif text-3xl font-medium text-cafe">Usuarios y roles</h2>
+      <h2 className="mb-1 font-serif text-3xl font-medium text-cafe">Usuarios, roles y sesiones</h2>
       <p className="mb-6 text-sm text-topo">
-        Todo usuario que se registra es <strong>user</strong>: lee el catálogo y gestiona sus propias películas.
-        Un <strong>admin</strong> puede crear, editar y eliminar cualquier película, crear usuarios y cambiar roles.
+        Todo usuario que se registra es <strong>user</strong>: puede ver el catálogo y la cartelera. Un{" "}
+        <strong>admin</strong> administra películas y funciones, crea usuarios, cambia roles y puede cerrar las sesiones
+        de cualquier usuario.
       </p>
 
       <CreateUserForm onCreated={loadUsers} />
@@ -165,32 +171,44 @@ export const AdminUsers = () => {
         {users.map((user) => {
           const isMe = user.id === session?.user.id;
           const role = (user.role ?? "user") as UserRole;
+          const sessionsOpen = openSessionsId === user.id;
           return (
-            <li key={user.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
-              <div>
-                <p className="font-medium text-cafe">
-                  {user.name} {isMe && <span className="text-sm text-topo">(vos)</span>}
-                </p>
-                <p className="text-sm text-topo">{user.email}</p>
-              </div>
-              <div className="flex items-center gap-2">
-                <span
-                  className={`rounded px-2 py-0.5 text-xs ${role === "admin" ? "bg-cafe text-lino" : "bg-sand-soft text-cafe"}`}
-                >
-                  {role}
-                </span>
-                {/* Un admin no puede quitarse el rol a si mismo: evita quedarse sin ningun admin. */}
-                {!isMe && (
+            <li key={user.id} className="py-3">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <p className="font-medium text-cafe">
+                    {user.name} {isMe && <span className="text-sm text-topo">(vos)</span>}
+                  </p>
+                  <p className="text-sm text-topo">{user.email}</p>
+                </div>
+                <div className="flex items-center gap-2">
+                  <span
+                    className={`rounded px-2 py-0.5 text-xs ${role === "admin" ? "bg-cafe text-lino" : "bg-sand-soft text-cafe"}`}
+                  >
+                    {role}
+                  </span>
+                  {/* Un admin no puede quitarse el rol a si mismo: evita quedarse sin ningun admin. */}
+                  {!isMe && (
+                    <button
+                      type="button"
+                      disabled={savingId === user.id}
+                      onClick={() => changeRole(user, role === "admin" ? "user" : "admin")}
+                      className="rounded border border-sand px-3 py-1 text-sm hover:bg-sand-soft disabled:opacity-50"
+                    >
+                      {role === "admin" ? "Quitar admin" : "Hacer admin"}
+                    </button>
+                  )}
                   <button
                     type="button"
-                    disabled={savingId === user.id}
-                    onClick={() => changeRole(user, role === "admin" ? "user" : "admin")}
-                    className="rounded border border-sand px-3 py-1 text-sm hover:bg-sand-soft disabled:opacity-50"
+                    aria-expanded={sessionsOpen}
+                    onClick={() => setOpenSessionsId(sessionsOpen ? null : user.id)}
+                    className="rounded border border-sand px-3 py-1 text-sm hover:bg-sand-soft"
                   >
-                    {role === "admin" ? "Quitar admin" : "Hacer admin"}
+                    {sessionsOpen ? "Ocultar sesiones" : "Sesiones"}
                   </button>
-                )}
+                </div>
               </div>
+              {sessionsOpen && <UserSessions user={user} currentSessionToken={session?.session.token} />}
             </li>
           );
         })}

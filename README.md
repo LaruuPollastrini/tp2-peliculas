@@ -115,6 +115,9 @@ La vista pública solo devuelve películas activas. Un admin puede agregar `stat
 | GET | `/api/auth/admin/list-users` | admin | listar usuarios |
 | POST | `/api/auth/admin/create-user` | admin | crear usuario |
 | POST | `/api/auth/admin/set-role` | admin | cambiar rol (`authClient.admin.setRole`) |
+| POST | `/api/auth/admin/list-user-sessions` | admin | sesiones de un usuario |
+| POST | `/api/auth/admin/revoke-user-session` | admin | cerrar una sesión |
+| POST | `/api/auth/admin/revoke-user-sessions` | admin | cerrar todas las sesiones de un usuario |
 | GET | `/health` | público | estado del servidor |
 
 ## Funcionalidades
@@ -136,7 +139,10 @@ La vista pública solo devuelve películas activas. Un admin puede agregar `stat
 **Opcionales**
 - Paginación, búsqueda y filtros (género, vista/sin ver, orden) en el catálogo y el panel admin.
 - Login con Google, publicado para cualquier cuenta.
-- Página de usuarios (`/admin/usuarios`): el admin crea usuarios y cambia roles con `authClient.admin.setRole`.
+- Panel de usuarios, roles y sesiones (`/admin/usuarios`), con el plugin admin de Better Auth:
+  - crear usuarios (`authClient.admin.createUser`) y cambiar roles (`authClient.admin.setRole`);
+  - ver las sesiones activas de cada usuario: dispositivo, IP, inicio y vencimiento (`authClient.admin.listUserSessions`);
+  - cerrar una sesión puntual o todas las de un usuario (`revokeUserSession` / `revokeUserSessions`), con modal de confirmación. El admin no puede cerrar su propia sesión actual desde el panel.
 
 **Extra: asistente con LangChain** (`/asistente`)
 - Agente con Groq que consulta el catálogo con *tools* que usan el mismo service que la API REST.
