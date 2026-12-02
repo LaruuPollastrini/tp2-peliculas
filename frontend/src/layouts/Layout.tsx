@@ -2,6 +2,7 @@
 // al navegar solo cambia lo que renderiza <Outlet />.
 import { Link, NavLink, Outlet } from "react-router";
 import { signOut, useSession } from "../lib/auth-client";
+import { UserAvatar } from "../components/UserAvatar";
 
 // Pagina activa: subrayado fino en el color de acento.
 const navClass = ({ isActive }: { isActive: boolean }) =>
@@ -59,6 +60,7 @@ export const Layout = () => {
             )}
             {user ? (
               <span className="flex items-center gap-3 border-l border-sand pl-5 text-sm">
+                <UserAvatar name={user.name} image={user.image} />
                 <span className="text-topo">
                   {user.name} <span className="text-xs">({user.role})</span>
                 </span>

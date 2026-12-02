@@ -11,8 +11,9 @@ import { z } from "zod";
 import { authClient, useSession } from "../../lib/auth-client";
 import type { UserRole } from "../../types/auth";
 import { UserSessions } from "../../components/admin/UserSessions";
+import { UserAvatar } from "../../components/UserAvatar";
 
-type AdminUser = { id: string; name: string; email: string; role?: string | null };
+type AdminUser = { id: string; name: string; email: string; role?: string | null; image?: string | null };
 
 // Formulario de alta de usuario (React Hook Form + Zod).
 const createUserSchema = z.object({
@@ -175,11 +176,14 @@ export const AdminUsers = () => {
           return (
             <li key={user.id} className="py-3">
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <div>
-                  <p className="font-medium text-cafe">
-                    {user.name} {isMe && <span className="text-sm text-topo">(vos)</span>}
-                  </p>
-                  <p className="text-sm text-topo">{user.email}</p>
+                <div className="flex items-center gap-3">
+                  <UserAvatar name={user.name} image={user.image} />
+                  <div>
+                    <p className="font-medium text-cafe">
+                      {user.name} {isMe && <span className="text-sm text-topo">(vos)</span>}
+                    </p>
+                    <p className="text-sm text-topo">{user.email}</p>
+                  </div>
                 </div>
                 <div className="flex items-center gap-2">
                   <span
