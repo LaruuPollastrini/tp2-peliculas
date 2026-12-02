@@ -5,10 +5,11 @@ import type { DocsModule } from "./common.js";
 import { moviesDocs } from "./movies.docs.js";
 import { screeningsDocs } from "./screenings.docs.js";
 import { agentDocs } from "./agent.docs.js";
+import { uploadsDocs } from "./uploads.docs.js";
 import { authDocs } from "./auth.docs.js";
 
 // El orden define el orden de las secciones en /api/docs.
-const modules: DocsModule[] = [moviesDocs, screeningsDocs, agentDocs, ...authDocs];
+const modules: DocsModule[] = [moviesDocs, screeningsDocs, uploadsDocs, agentDocs, ...authDocs];
 
 // Seguridad: Better Auth usa una cookie de sesion. Swagger 2.0 no tiene "in: cookie", asi que se declara
 // como header Cookie. Desde esta misma pagina no hace falta completarlo: el navegador manda la cookie solo.
