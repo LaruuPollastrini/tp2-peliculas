@@ -6,6 +6,7 @@ import Movie from "../models/Movie.js";
 import { seatsOutsideGrid } from "../lib/seats.js";
 import { CreateScreeningInput, ListScreeningsInput, UpdateScreeningInput } from "../schemas/screening.schema.js";
 import { Paginated } from "../types/pagination.types.js";
+import { buildPaginationMeta } from "../lib/pagination.js";
 
 // Error de negocio que el controller traduce a 400 (ej: la pelicula no existe, asientos fuera de la sala).
 export class ScreeningValidationError extends Error {
@@ -45,7 +46,7 @@ export async function listScreenings(input: ListScreeningsInput): Promise<Pagina
     Screening.countDocuments(filter),
   ]);
 
-  return { data, meta: { total, page, limit, totalPages: Math.ceil(total / limit) } };
+  return { data, meta: buildPaginationMeta(total, page, limit) };
 }
 
 export function findScreeningById(id: string): Promise<IScreeningDocument | null> {

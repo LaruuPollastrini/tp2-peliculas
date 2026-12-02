@@ -26,7 +26,7 @@ export type MovieStatus = "active" | "inactive" | "all";
 // Envelope de los listados paginados del backend: { data, meta }.
 export interface Paginated<T> {
   data: T[];
-  meta: { total: number; page: number; limit: number; totalPages: number };
+  meta: { total: number; page: number; limit: number; totalPages: number; hasPrevPage: boolean; hasNextPage: boolean };
 }
 
 // Query string de GET /api/movies. Los campos vacios no se mandan.

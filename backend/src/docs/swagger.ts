@@ -57,6 +57,8 @@ const sharedDefinitions = {
       page: { type: "integer", example: 1 },
       limit: { type: "integer", example: 12 },
       totalPages: { type: "integer", example: 3 },
+      hasPrevPage: { type: "boolean", example: false },
+      hasNextPage: { type: "boolean", example: true },
     },
   },
 };

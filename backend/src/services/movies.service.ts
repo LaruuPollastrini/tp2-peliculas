@@ -6,6 +6,7 @@ import { escapeRegex } from "../lib/escape-regex.js";
 import { deleteImageByUrl } from "../lib/storage.js";
 import { CreateMovieInput, ListMoviesInput, UpdateMovieInput } from "../schemas/movie.schema.js";
 import { Paginated } from "../types/pagination.types.js";
+import { buildPaginationMeta } from "../lib/pagination.js";
 
 // El filtro se arma campo por campo desde input ya validado por Zod: nunca se pasa el input crudo
 // a Mongo (eso permitiria inyectar operadores como { "$gt": "" }).
@@ -39,7 +40,7 @@ export async function listMovies(input: ListMoviesInput): Promise<Paginated<IMov
     Movie.countDocuments(filter),
   ]);
 
-  return { data, meta: { total, page, limit, totalPages: Math.ceil(total / limit) } };
+  return { data, meta: buildPaginationMeta(total, page, limit) };
 }
 
 export function findMovieById(id: string): Promise<IMovieDocument | null> {
