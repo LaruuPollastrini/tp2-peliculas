@@ -6,5 +6,14 @@ import {
   createMovieTool,
   deleteMovieTool,
 } from "./movies.tools.js";
+import { listScreeningsTool, getScreeningSeatsTool } from "./screenings.tools.js";
 
-export const tools = [listMoviesTool, getMovieByIdTool, createMovieTool, deleteMovieTool];
+export const tools = [
+  listMoviesTool,
+  getMovieByIdTool,
+  createMovieTool,
+  deleteMovieTool,
+  // Funciones (solo lectura)
+  listScreeningsTool,
+  getScreeningSeatsTool,
+];
