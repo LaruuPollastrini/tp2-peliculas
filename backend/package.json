@@ -8,17 +8,18 @@
     "build": "tsc -p tsconfig.json",
     "start": "node dist/server.js",
     "create-user": "tsx scripts/create-user.ts",
+    "seed": "tsx scripts/seed.ts",
     "agent:check": "tsx scripts/agent-check.ts"
   },
   "license": "ISC",
   "dependencies": {
     "@better-auth/mongo-adapter": "^1.7.15",
-    "@langchain/core": "^1.5.0",
-    "@langchain/groq": "^1.3.2",
+    "@langchain/core": "^1.3.5",
+    "@langchain/groq": "^1.3.1",
     "better-auth": "^1.7.15",
     "dotenv": "^17.4.2",
     "express": "^5.2.1",
-    "langchain": "^1.6.7",
+    "langchain": "^1.6.3",
     "mongodb": "^7.5.0",
     "mongoose": "^9.9.3",
     "zod": "^4.4.3"
