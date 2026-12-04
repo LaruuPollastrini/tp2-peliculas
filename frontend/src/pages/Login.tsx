@@ -33,7 +33,12 @@ export const Login = () => {
     // Better Auth no tira excepcion: devuelve { data, error }. Si sale bien setea la cookie y useSession se entera.
     const { error } = await signIn.email(credentials);
     if (error) {
-      setError("root.server", { message: error.message ?? "No se pudo iniciar sesión" });
+      // Usuario bloqueado por un admin (plugin admin de Better Auth): mensaje propio en vez del de Better Auth.
+      const message =
+        error.code === "BANNED_USER"
+          ? "Tu cuenta está bloqueada. Si creés que es un error, contactá a un administrador."
+          : (error.message ?? "No se pudo iniciar sesión");
+      setError("root.server", { message });
       return;
     }
     navigate(from, { replace: true });

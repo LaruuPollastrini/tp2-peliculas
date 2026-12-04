@@ -106,6 +106,19 @@ const definitions = {
     required: ["sessionToken"],
     properties: { sessionToken: { type: "string", description: "El token de la sesion a cerrar (de list-user-sessions)" } },
   },
+  BanInput: {
+    type: "object",
+    required: ["userId"],
+    properties: {
+      userId: { type: "string" },
+      banReason: { type: "string", example: "Uso indebido", description: "Opcional: lo ve el usuario al intentar entrar" },
+    },
+  },
+  TokenInput: {
+    type: "object",
+    required: ["token"],
+    properties: { token: { type: "string", description: "Token de la sesion a cerrar (de list-sessions)" } },
+  },
   SuccessResponse: {
     type: "object",
     properties: { success: { type: "boolean", example: true } },
@@ -128,7 +141,12 @@ const paths = {
       summary: "Iniciar sesion con email y contraseña",
       description: "Si las credenciales son correctas deja la cookie de sesion (se guarda en la coleccion session).",
       parameters: body("SignInInput"),
-      responses: { 200: { description: "Sesion iniciada", schema: { $ref: "#/definitions/UserAndToken" } }, 400: badRequest, 401: unauthorized },
+      responses: {
+        200: { description: "Sesion iniciada", schema: { $ref: "#/definitions/UserAndToken" } },
+        400: badRequest,
+        401: unauthorized,
+        403: { description: "Usuario bloqueado por un admin (code BANNED_USER)", schema: { $ref: "#/definitions/AuthError" } },
+      },
     },
   },
   "/auth/sign-in/social": {
@@ -162,6 +180,33 @@ const paths = {
       description: "Borra la sesion de la base y la cookie.",
       security: withSession,
       responses: { 200: { description: "Sesion cerrada", schema: { $ref: "#/definitions/SuccessResponse" } } },
+    },
+  },
+  "/auth/list-sessions": {
+    get: {
+      tags: [AUTH],
+      summary: "Mis sesiones",
+      description: "Las sesiones del usuario logueado (pagina Mi cuenta).",
+      security: withSession,
+      responses: { 200: { description: "Sesiones", schema: { type: "array", items: { $ref: "#/definitions/Session" } } }, 401: unauthorized },
+    },
+  },
+  "/auth/revoke-session": {
+    post: {
+      tags: [AUTH],
+      summary: "Cerrar una de mis sesiones",
+      description: "Cierra una sesion propia en otro dispositivo.",
+      security: withSession,
+      parameters: body("TokenInput"),
+      responses: { 200: { description: "Sesion cerrada", schema: { $ref: "#/definitions/SuccessResponse" } }, 401: unauthorized },
+    },
+  },
+  "/auth/revoke-other-sessions": {
+    post: {
+      tags: [AUTH],
+      summary: "Cerrar todas mis sesiones menos la actual",
+      security: withSession,
+      responses: { 200: { description: "Sesiones cerradas", schema: { $ref: "#/definitions/SuccessResponse" } }, 401: unauthorized },
     },
   },
   "/auth/admin/list-users": {
@@ -242,7 +287,30 @@ const paths = {
   },
 };
 
+const banPaths = {
+  "/auth/admin/ban-user": {
+    post: {
+      tags: [ADMIN],
+      summary: "Bloquear un usuario",
+      description: "Solo admin. El usuario no puede iniciar sesion y se le cierran todas las sesiones.",
+      security: withSession,
+      parameters: body("BanInput"),
+      responses: { 200: { description: "Usuario bloqueado", schema: { type: "object", properties: { user: { $ref: "#/definitions/User" } } } }, 400: badRequest, 401: unauthorized, 403: forbidden },
+    },
+  },
+  "/auth/admin/unban-user": {
+    post: {
+      tags: [ADMIN],
+      summary: "Desbloquear un usuario",
+      description: "Solo admin.",
+      security: withSession,
+      parameters: body("UserIdInput"),
+      responses: { 200: { description: "Usuario desbloqueado", schema: { type: "object", properties: { user: { $ref: "#/definitions/User" } } } }, 401: unauthorized, 403: forbidden },
+    },
+  },
+};
+
 export const authDocs: DocsModule[] = [
   { tag: { name: AUTH, description: "Better Auth: registro, login (email, GitHub, Google), sesión y logout" }, paths: {}, definitions },
-  { tag: { name: ADMIN, description: "Plugin admin de Better Auth: usuarios, roles y sesiones (solo admin)" }, paths, definitions: {} },
+  { tag: { name: ADMIN, description: "Plugin admin de Better Auth: usuarios, roles y sesiones (solo admin)" }, paths: { ...paths, ...banPaths }, definitions: {} },
 ];
