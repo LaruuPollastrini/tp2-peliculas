@@ -1,8 +1,17 @@
-# Películas — TP2
+# Películas y Funciones
 
-Aplicación full stack para gestionar un **catálogo de películas**, con autenticación (email/contraseña, GitHub y Google), roles `user` / `admin` y un asistente con IA (LangChain + Groq).
+**TP Final de Metodologías y Desarrollos Web, UAI 2026.**
 
-Hecha a partir del repositorio de la materia ([T-Arias/mdw-2026](https://github.com/T-Arias/mdw-2026)), con la misma estructura `backend/` + `frontend/`.
+Aplicación full stack de un cine: un **catálogo de películas** y una **cartelera de funciones** con mapa de asientos. Cualquier persona puede recorrer el catálogo y ver qué funciones hay y cuántos asientos quedan; los administradores cargan películas y funciones, suben los pósters, marcan asientos vendidos y gestionan usuarios, roles y sesiones. Hay login con email y contraseña, GitHub y Google, y un asistente con IA que responde sobre el catálogo y la cartelera.
+
+## Integrantes
+
+El proyecto lo hicimos **entre los dos**: diseñamos, programamos y probamos juntos todas las partes de la app.
+
+| Integrante | GitHub | Modelo (como pide la consigna) |
+|---|---|---|
+| **Lara Pollastrini** | [@LaruuPollastrini](https://github.com/LaruuPollastrini) | Película (`Movie`) |
+| **Nacho Abranchuk** | [@nachoabranchuk](https://github.com/nachoabranchuk) | Función (`Screening`) |
 
 ## Links
 
@@ -23,7 +32,48 @@ Hecha a partir del repositorio de la materia ([T-Arias/mdw-2026](https://github.
 
 También se puede crear una cuenta nueva (queda con rol `user`) o entrar con GitHub o Google: el login con Google está publicado, así que funciona con cualquier cuenta.
 
-## La entidad: Película (`Movie`)
+## Stack
+
+| Capa | Tecnologías |
+|---|---|
+| Backend | Node 22, Express 5, TypeScript, Mongoose 9, Zod 4 |
+| Base de datos | MongoDB Atlas (películas, funciones, y usuarios y sesiones de Better Auth) |
+| Autenticación | Better Auth: email y contraseña, GitHub y Google; plugin `admin` para roles, sesiones y bloqueo |
+| Frontend | React 19, Vite 8, TypeScript, Tailwind CSS 4, React Router (data router) |
+| Estado y datos | Redux Toolkit + RTK Query (caché e invalidación por *tags*), cliente axios |
+| Formularios | React Hook Form + Zod (los mismos criterios que valida el backend) |
+| Imágenes | Supabase Storage con la API de S3 (`@aws-sdk/client-s3`) y `multer` |
+| IA | LangChain + Groq (`openai/gpt-oss-20b`), respuestas por SSE |
+| Documentación | Swagger 2.0 en `/api/docs` |
+| Deploy | Render (Web Service para el backend, Static Site para el frontend) |
+
+## Arquitectura
+
+```
+Navegador ──► Render Static Site (React)
+                 │  /api/*  (rewrite: mismo origen, la cookie de sesión viaja sin CORS)
+                 ▼
+              Render Web Service (Express)
+                 ├─ /api/auth/*  ─► Better Auth ──────────────► MongoDB Atlas (user, session, account)
+                 ├─ /api/movies, /api/screenings
+                 │     routes ─► middlewares ─► controllers ─► services ─► models ─► MongoDB Atlas
+                 │               (authMiddleware, requireRole, validateBody/validateQuery con Zod)
+                 ├─ /api/uploads ─► multer (memoria) ─► Supabase Storage  (en Mongo solo queda la URL)
+                 ├─ /api/agent   ─► LangChain + Groq ─► tools ─► los MISMOS services
+                 └─ /api/docs    ─► Swagger UI + swagger.json
+```
+
+**Backend en capas.** Cada modelo tiene su ruta, controller, service, schema de Zod y modelo de Mongoose:
+
+- **routes**: arman el endpoint y encadenan middlewares. Las de lectura son públicas; las de escritura llevan `authMiddleware` + `requireRole("admin")`.
+- **middlewares**: `authMiddleware` lee la sesión de Better Auth (401 si no hay), `requireRole` controla el rol (403) y `validateBody` / `validateQuery` validan con Zod (400 con el error de cada campo).
+- **controllers**: traducen HTTP (params, códigos 200/201/204/404). No tienen lógica de negocio.
+- **services**: la lógica y el acceso a datos (filtros, paginación, bajas lógica y física, validación de asientos). Los usan la API REST y las *tools* del agente.
+- **models**: esquemas de Mongoose.
+
+**Frontend.** El router separa rutas públicas, privadas (`ProtectedRoute`: sin sesión va al login) y por rol (un `user` va a "Sin permisos"). Los datos se piden con RTK Query, que cachea cada listado y lo invalida después de cada alta, cambio o baja, así el panel y la vista pública se actualizan solos. La sesión se lee con `useSession()` de Better Auth y se mantiene al recargar.
+
+## Modelo Película (`Movie`)
 
 | Campo | Tipo | Detalle |
 |---|---|---|
@@ -39,7 +89,7 @@ También se puede crear una cuenta nueva (queda con rol `user`) o entrar con Git
 | `active` | booleano | baja lógica: `false` = dada de baja (no se ve en la vista pública) |
 | `owner` / `ownerName` | texto | usuario que la cargó (lo completa el backend) |
 
-## El segundo modelo: Función (`Screening`) — a cargo de Nacho Abranchuk
+## Modelo Función (`Screening`)
 
 Una función es la proyección de una película en una sala, en una fecha y hora, con su mapa de asientos.
 
@@ -58,16 +108,17 @@ Una función es la proyección de una película en una sala, en una fecha y hora
 
 ## Roles y permisos
 
-- **user** (rol por defecto de todo usuario que se registra): **lee** el catálogo (`/api/movies`). Si intenta crear, editar o eliminar, recibe 403.
-- **admin**: crea, edita y elimina **cualquier** película (`/api/movies`), crea usuarios y cambia roles.
+- **Sin sesión**: ve el catálogo, la cartelera y el detalle de películas y funciones. Las rutas privadas lo mandan al login.
+- **user** (rol por defecto de todo el que se registra): además usa el asistente y la página **Mi cuenta**. Si intenta crear, editar o eliminar en la API recibe **403**, y si entra a `/admin` lo manda a "Sin permisos".
+- **admin**: ABM de películas y funciones (con bajas lógica y física), pósters, usuarios, roles, sesiones y bloqueo de usuarios.
 
-Las rutas de escritura de `/api/movies` están protegidas con `authMiddleware` + `requireRole("admin")`.
+Las rutas de escritura de `/api/movies`, `/api/screenings` y `/api/uploads` están protegidas con `authMiddleware` + `requireRole("admin")`; las tools de escritura del agente chequean el rol adentro de la tool.
 
 ## Endpoints de la API
 
-> **Documentación interactiva (Swagger 2.0):** [`/api/docs`](https://tp2-peliculas-api-8x4h.onrender.com/api/docs), con la especificación en [`/api/docs/swagger.json`](https://tp2-peliculas-api-8x4h.onrender.com/api/docs/swagger.json). Documenta los 16 endpoints: Películas, Funciones, Asistente, Autenticación y Administración de usuarios. En local: http://localhost:3000/api/docs. Si iniciaste sesión como admin en el mismo navegador, "Try it out" también funciona en los endpoints protegidos.
+> **Documentación interactiva (Swagger 2.0):** [`/api/docs`](https://tp2-peliculas-api-8x4h.onrender.com/api/docs), con la especificación en [`/api/docs/swagger.json`](https://tp2-peliculas-api-8x4h.onrender.com/api/docs/swagger.json). Documenta todos los endpoints: Películas, Funciones, Imágenes, Asistente, Autenticación y Administración de usuarios. En local: http://localhost:3000/api/docs. Si iniciaste sesión como admin en el mismo navegador, "Try it out" también funciona en los endpoints protegidos.
 
-### Películas — CRUD de la consigna
+### Películas
 
 | Método | Ruta | Rol requerido | Respuestas |
 |---|---|---|---|
@@ -91,7 +142,7 @@ Respuesta paginada (igual en `/api/screenings`):
 
 La vista pública solo devuelve películas activas. Un admin puede agregar `status=inactive` o `status=all` para ver también las dadas de baja.
 
-### Funciones — modelo de Nacho Abranchuk
+### Funciones
 
 | Método | Ruta | Rol requerido | Respuestas |
 |---|---|---|---|
@@ -113,7 +164,7 @@ La vista pública solo devuelve películas activas. Un admin puede agregar `stat
 
 La imagen se sube a **Supabase Storage** (compatible con S3: con las mismas variables sirve Amazon S3 o Cloudflare R2) y en MongoDB se guarda **solo la URL**, en `posterUrl` de la película. Al cambiar o quitar el póster, o con la baja física de la película, la imagen anterior se borra del bucket.
 
-### Asistente — extra con LangChain (clases 14 y 15)
+### Asistente — agente con LangChain
 
 | Método | Ruta | Rol requerido | Detalle |
 |---|---|---|---|
@@ -146,13 +197,14 @@ La imagen se sube a **Supabase Storage** (compatible con S3: con las mismas vari
 
 **Requisitos mínimos**
 - Backend: Express + TypeScript + MongoDB (Mongoose), validación con Zod (errores 400 por campo) y códigos 201 / 400 / 401 / 403 / 404.
-- Better Auth con email/contraseña y GitHub; usuarios y sesiones guardados en MongoDB.
-- Frontend: React + Vite + TypeScript, listado y detalle, login (email y GitHub), registro y logout.
+- Better Auth con email/contraseña, GitHub y Google; usuarios y sesiones guardados en MongoDB.
+- Bajas lógica ("Dar de baja", se puede reactivar) y física ("Eliminar definitivamente") en los dos modelos, con ventana modal de confirmación.
+- Frontend: React + Vite + TypeScript, listado y detalle, login (email, GitHub y Google), registro y logout (vuelve al inicio).
 - Panel admin (`/admin`) con el ABM, protegido por rol: un usuario común es redirigido a "Sin permisos".
 - Formularios con React Hook Form + Zod, mostrando los errores de validación.
 - Sesión con `useSession()`: se mantiene al recargar (F5).
 
-**Funciones (modelo de Nacho Abranchuk)**
+**Funciones**
 - Cartelera pública (`/funciones`) con filtros por película y formato en la URL y paginación (`?page=&limit=`).
 - Detalle de función (`/funciones/:id`) con el mapa de la sala: asientos libres y ocupados (solo lectura).
 - En el detalle de cada película se listan sus próximas funciones.
@@ -176,7 +228,7 @@ La imagen se sube a **Supabase Storage** (compatible con S3: con las mismas vari
   - bloquear y desbloquear usuarios (`authClient.admin.banUser` / `unbanUser`), con motivo opcional: un usuario bloqueado no puede iniciar sesión (el login muestra "Tu cuenta está bloqueada") y se le cierran todas las sesiones.
 - Página **Mi cuenta** (`/cuenta`, cualquier usuario logueado, desde el nombre en el encabezado): sus datos y en qué dispositivos tiene la sesión abierta, con "Cerrar sesión" en cada uno y "Cerrar todas las demás sesiones" (`listSessions`, `revokeSession`, `revokeOtherSessions`).
 
-**Extra: asistente con LangChain** (`/asistente`)
+**Opcional: agente con LangChain** (`/asistente`)
 - Agente con Groq que consulta el catálogo con *tools* que usan el mismo service que la API REST.
 - También consulta la **cartelera** (modelo Funciones): `list_screenings` (funciones por película, día o formato, con horarios en hora de Argentina) y `get_screening_seats` (asientos libres por fila, para preguntas como "¿quedan 2 juntos?"). Un **admin** además puede pedirle `set_screening_active` (dar de baja o reactivar una función) y `update_screening_seats` (marcar asientos vendidos o devueltos, ej. "ocupá C7 y C8 de Interstellar del sábado a las 20"); las dos chequean el rol adentro de la tool. Crear o editar una función completa sigue siendo desde el panel.
 - El agente recibe la fecha de hoy en cada mensaje, así entiende "hoy", "mañana" o "el viernes".
@@ -185,7 +237,12 @@ La imagen se sube a **Supabase Storage** (compatible con S3: con las mismas vari
 
 ## Correr en local
 
-Requisitos: Node 22, una base en MongoDB Atlas y las claves de OAuth de GitHub y Google (apps de desarrollo).
+### Requisitos previos
+
+- **Node 22** y npm.
+- Una base en **MongoDB Atlas** (usuario con permiso de lectura y escritura).
+- Apps de OAuth de **GitHub** y **Google** para desarrollo (callback en `http://localhost:5173/api/auth/callback/<proveedor>`).
+- Opcionales: una clave de **Groq** (asistente) y un bucket público de **Supabase Storage** con claves S3 (pósters). Sin ellas la app funciona igual, sin esas dos funciones.
 
 ### 1. Backend
 
@@ -301,24 +358,24 @@ La primera regla hace que el front llame a la API por `/api` (no directo a la UR
 ```
 tp2-peliculas/
 ├── backend/
-│   ├── scripts/            create-user, seed, agent-check
+│   ├── scripts/            create-user, seed (datos de ejemplo), agent-check
 │   └── src/
-│       ├── agent/          LangChain: modelo, prompt, agente y tools
+│       ├── agent/          LangChain: modelo, prompt, agente y tools (películas y funciones)
 │       ├── config/         conexión a MongoDB
-│       ├── controllers/    capa HTTP
-│       ├── lib/            Better Auth
-│       ├── middlewares/    authMiddleware, requireRole, validate
-│       ├── models/         Movie (Mongoose)
-│       ├── docs/           especificación Swagger 2.0 (un archivo por modelo)
-│       ├── routes/         /movies, /screenings, /agent, /docs
+│       ├── controllers/    capa HTTP (movies, screenings, uploads, agent)
+│       ├── docs/           especificación Swagger 2.0 (un archivo por módulo)
+│       ├── lib/            Better Auth, almacenamiento S3, asientos, paginación
+│       ├── middlewares/    authMiddleware, optionalAuth, requireRole, validate
+│       ├── models/         Movie y Screening (Mongoose)
+│       ├── routes/         /movies, /screenings, /uploads, /agent, /docs
 │       ├── schemas/        Zod
 │       └── services/       lógica de negocio y acceso a datos
 └── frontend/
     └── src/
-        ├── components/     tarjetas, filtros, paginación, formularios
+        ├── components/     tarjetas, póster, mapa de asientos, filtros, paginación, modal, formularios
         ├── layouts/        encabezado y navegación según rol
-        ├── lib/            axios, auth-client, SSE
-        ├── pages/          catálogo, detalle, login, registro, admin, asistente
+        ├── lib/            axios, auth-client, SSE, hooks de URL
+        ├── pages/          catálogo, cartelera, detalles, login, registro, Mi cuenta, asistente, admin
         ├── router/         rutas públicas, privadas y por rol
         ├── schemas/        Zod de los formularios
         └── store/          Redux Toolkit + RTK Query
