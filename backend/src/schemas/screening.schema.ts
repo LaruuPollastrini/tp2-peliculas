@@ -58,6 +58,10 @@ const screeningFields = {
 };
 
 export const createScreeningSchema = z.object(screeningFields).superRefine((data, ctx) => {
+  // La cartelera publica muestra solo funciones que no empezaron: una funcion en el pasado no se veria nunca.
+  if (data.startsAt.getTime() <= Date.now()) {
+    ctx.addIssue({ code: "custom", path: ["startsAt"], message: "La funcion tiene que ser en una fecha y hora futura" });
+  }
   const outside = seatsOutsideGrid(data.occupiedSeats ?? [], data.rows, data.seatsPerRow);
   if (outside.length > 0) {
     ctx.addIssue({ code: "custom", path: ["occupiedSeats"], message: `Asientos fuera de la sala: ${outside.join(", ")}` });

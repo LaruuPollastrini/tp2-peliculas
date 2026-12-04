@@ -35,10 +35,14 @@ function isPublic(screening: IScreeningDocument): boolean {
   return screening.active !== false && movie !== null && movie.active !== false;
 }
 
-// GET /api/screenings — cartelera publica (solo activas); un admin puede pedir status=inactive|all.
+// GET /api/screenings — cartelera publica: solo funciones activas y, si no se pide otra fecha con ?from=,
+// solo las que todavia no empezaron (una funcion que ya paso no se puede ver). Un admin ve todas
+// (pasadas incluidas) y puede pedir status=inactive|all.
 export async function listScreenings(req: Request, res: Response): Promise<void> {
   const query = res.locals.query as ListScreeningsInput;
-  const input: ListScreeningsInput = isAdmin(req) ? query : { ...query, status: "active" };
+  const input: ListScreeningsInput = isAdmin(req)
+    ? query
+    : { ...query, status: "active", from: query.from ?? new Date() };
   try {
     res.status(200).json(await screeningsService.listScreenings(input));
   } catch (error) {

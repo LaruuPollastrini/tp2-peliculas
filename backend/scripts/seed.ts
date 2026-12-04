@@ -4,8 +4,11 @@
 //
 // No borra nada: la base es la misma en local y en produccion.
 //   - Peliculas: se crean solo las que no existen (se buscan por titulo).
-//   - Funciones: a cada pelicula de ejemplo sin funciones futuras se le crean 3 en los proximos dias.
-// Se puede correr varias veces sin duplicar datos.
+//   - Funciones: cada pelicula de ejemplo tiene una funcion por semana durante las proximas 8 semanas,
+//     siempre el mismo dia de la semana y a la misma hora. Asi la cartelera sigue con funciones futuras
+//     cuando se corrige el TP (semanas despues de cargar los datos).
+// Se puede correr varias veces sin duplicar datos: una funcion que ya existe (misma pelicula, mismo
+// horario) no se vuelve a crear. Correrlo de nuevo otro dia solo agrega las semanas que falten.
 import "dotenv/config";
 import mongoose from "mongoose";
 import { connectMongoDB, disconnectMongoDB } from "../src/config/db.js";
@@ -133,10 +136,20 @@ const TIMES = ["17:30", "20:00", "22:45"];
 const FORMAT_CYCLE: Format[] = ["2D", "3D", "2D", "IMAX"];
 const PRICES: Record<Format, number> = { "2D": 7500, "3D": 9000, IMAX: 12500 };
 
-const dateAt = (daysFromToday: number, time: string) => {
-  const day = new Date(Date.now() + daysFromToday * 24 * 60 * 60 * 1000);
-  const ymd = day.toLocaleDateString("en-CA", { timeZone: "America/Argentina/Buenos_Aires" }); // AAAA-MM-DD
-  return new Date(`${ymd}T${time}:00-03:00`);
+const WEEKS = 8;
+const TIME_ZONE = "America/Argentina/Buenos_Aires";
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+// Fecha AAAA-MM-DD en Argentina, "days" dias despues de hoy.
+const ymdIn = (days: number) =>
+  new Date(Date.now() + days * DAY_MS).toLocaleDateString("en-CA", { timeZone: TIME_ZONE });
+
+// Funcion de la semana "week" (0 = la proxima) en el dia de la semana "weekday" (0 = domingo).
+// Siempre cae en el mismo dia de la semana: correr el seed otro dia da los mismos horarios.
+const weeklyDate = (weekday: number, week: number, time: string) => {
+  const todayWeekday = new Date(`${ymdIn(0)}T12:00:00Z`).getUTCDay();
+  const daysUntil = (weekday - todayWeekday + 7) % 7 || 7; // siempre en el futuro (nunca hoy)
+  return new Date(`${ymdIn(daysUntil + 7 * week)}T${time}:00-03:00`);
 };
 
 // Asientos ocupados "al azar" pero repetibles: siempre los mismos para la misma semilla.
@@ -177,23 +190,26 @@ const run = async () => {
       createdMovies++;
     }
 
-    const upcoming = await Screening.countDocuments({ movie: movie._id, startsAt: { $gte: new Date() } });
-    if (upcoming > 0) continue;
+    // Una funcion por semana, siempre el mismo dia y horario para esta pelicula.
+    const weekday = index % 7;
+    const time = TIMES[index % TIMES.length];
+    for (let week = 0; week < WEEKS; week++) {
+      const startsAt = weeklyDate(weekday, week, time);
+      if (await Screening.exists({ movie: movie._id, startsAt })) continue;
 
-    for (let n = 0; n < 3; n++) {
-      const format = FORMAT_CYCLE[(index + n) % FORMAT_CYCLE.length];
+      const format = FORMAT_CYCLE[(index + week) % FORMAT_CYCLE.length];
       const rows = format === "IMAX" ? 12 : 8 + (index % 3);
       const seatsPerRow = format === "IMAX" ? 18 : 12;
       await Screening.create({
         movie: movie._id,
-        room: format === "IMAX" ? "Sala IMAX" : ROOMS[(index + n) % ROOMS.length],
-        startsAt: dateAt(1 + ((index + n * 2) % 7), TIMES[(index + n) % TIMES.length]),
+        room: format === "IMAX" ? "Sala IMAX" : ROOMS[(index + week) % ROOMS.length],
+        startsAt,
         price: PRICES[format],
         format,
-        subtitled: (index + n) % 2 === 0,
+        subtitled: (index + week) % 2 === 0,
         rows,
         seatsPerRow,
-        occupiedSeats: occupiedFor(index * 3 + n + 1, rows, seatsPerRow),
+        occupiedSeats: occupiedFor(index * WEEKS + week + 1, rows, seatsPerRow),
         active: true,
       });
       createdScreenings++;
