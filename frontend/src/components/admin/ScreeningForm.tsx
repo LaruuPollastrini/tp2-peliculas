@@ -5,6 +5,7 @@ import { getErrorMessage } from "../../lib/api";
 import { MAX_ROWS, MAX_SEATS_PER_ROW } from "../../lib/seats";
 import {
   emptyScreening,
+  newScreeningSchema,
   screeningSchema,
   toScreeningFormValues,
   type ScreeningFormValues,
@@ -33,7 +34,7 @@ export const ScreeningForm = ({ screening, movies, onSave, onCancel }: Screening
     setError,
     formState: { errors, isSubmitting },
   } = useForm<ScreeningFormValues>({
-    resolver: zodResolver(screeningSchema),
+    resolver: zodResolver(screening ? screeningSchema : newScreeningSchema),
     values: screening ? toScreeningFormValues(screening) : emptyScreening,
   });
 

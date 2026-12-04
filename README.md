@@ -13,6 +13,10 @@ El proyecto lo hicimos **entre los dos**: diseñamos, programamos y probamos jun
 | **Lara Pollastrini** | [@LaruuPollastrini](https://github.com/LaruuPollastrini) | Película (`Movie`) |
 | **Nacho Abranchuk** | [@nachoabranchuk](https://github.com/nachoabranchuk) | Función (`Screening`) |
 
+## Historial del repositorio
+
+El TP Final continúa el TP2 de la materia (con autorización del docente). Los commits anteriores al **PR #1** son de esa etapa, cuando todavía no se trabajaba con Pull Requests. Desde el PR #1, `main` está protegida y **todo cambio entró por Pull Request** con su descripción.
+
 ## Links
 
 | | URL |
@@ -154,7 +158,7 @@ La vista pública solo devuelve películas activas. Un admin puede agregar `stat
 | DELETE | `/api/screenings/:id` | admin | **baja lógica**: 200; 400, 401, 403, 404 |
 | DELETE | `/api/screenings/:id?hard=true` | admin | **baja física**: 204; 400, 401, 403, 404 |
 
-`GET /api/screenings` acepta paginación y filtros: `?page=1&limit=12&movie=<id>&format=3D&from=2026-12-01&sortOrder=asc`. La vista pública solo muestra funciones activas de películas activas; un admin puede agregar `status=inactive` o `status=all`.
+`GET /api/screenings` acepta paginación y filtros: `?page=1&limit=12&movie=<id>&format=3D&from=2026-12-01&sortOrder=asc`. La vista pública solo muestra funciones activas de películas activas y, si no se indica `from`, solo las que todavía no empezaron (por eso una función nueva tiene que ser en una fecha futura: el alta en el pasado responde 400); un admin ve también las pasadas y puede agregar `status=inactive` o `status=all`.
 
 ### Imágenes — pósters en almacenamiento externo
 
@@ -260,13 +264,13 @@ npm run create-user -- admin@peliculas.com Admin12345 "Admin" admin
 npm run create-user -- user@peliculas.com User12345 "Usuario" user
 ```
 
-Cargar los datos de ejemplo (10 películas y 3 funciones de cada una en los próximos días):
+Cargar los datos de ejemplo (10 películas y una función por semana de cada una durante las próximas 8 semanas):
 
 ```bash
 npm run seed
 ```
 
-No borra nada: crea solo las películas que no existen (por título) y agrega funciones a las que no tienen funciones futuras. Se puede correr varias veces sin duplicar.
+No borra nada: crea solo las películas que no existen (por título) y las funciones que falten. Cada película tiene siempre el mismo día y horario, así que se puede correr varias veces, en días distintos, sin duplicar.
 
 Verificar las tools y los permisos del agente sin gastar Groq:
 

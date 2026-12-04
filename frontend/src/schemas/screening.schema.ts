@@ -29,6 +29,13 @@ export const screeningSchema = z.object({
 
 export type ScreeningFormValues = z.infer<typeof screeningSchema>;
 
+// Alta: ademas, la fecha tiene que ser futura (igual que el backend). En la edicion no se exige,
+// para poder corregir el precio o la sala de una funcion que ya paso.
+export const newScreeningSchema = screeningSchema.refine(
+  (values) => new Date(values.startsAt).getTime() > Date.now(),
+  { path: ["startsAt"], error: "Tiene que ser una fecha y hora futura" }
+);
+
 export const emptyScreening: ScreeningFormValues = {
   movie: "",
   room: "",

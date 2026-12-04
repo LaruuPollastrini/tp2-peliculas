@@ -71,6 +71,12 @@ export async function updateScreening(id: string, input: UpdateScreeningInput): 
 
   if (input.movie) await assertMovieExists(input.movie);
 
+  // Mover una funcion al pasado la sacaria de la cartelera. Si no se cambia el horario (ej: se edita
+  // el precio de una funcion que ya paso), no se valida.
+  if (input.startsAt && input.startsAt.getTime() !== screening.startsAt.getTime() && input.startsAt.getTime() <= Date.now()) {
+    throw new ScreeningValidationError("La funcion tiene que ser en una fecha y hora futura");
+  }
+
   // Los asientos ocupados tienen que entrar en la sala resultante (por si se achica la grilla).
   const rows = input.rows ?? screening.rows;
   const seatsPerRow = input.seatsPerRow ?? screening.seatsPerRow;
