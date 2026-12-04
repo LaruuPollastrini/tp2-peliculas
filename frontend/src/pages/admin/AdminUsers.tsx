@@ -3,6 +3,8 @@
 //   - cambiar roles (authClient.admin.setRole) -> opcional "pagina de admin para cambiar roles"
 //   - ver y revocar sesiones (authClient.admin.listUserSessions / revokeUserSession) -> opcional
 //     "panel de administracion de sesiones y permisos"
+//   - bloquear / desbloquear usuarios (authClient.admin.banUser / unbanUser): un usuario bloqueado no
+//     puede iniciar sesion y Better Auth le cierra todas las sesiones abiertas.
 // Todo sale del plugin admin de Better Auth: el backend ya valida que quien llama sea admin.
 import { useCallback, useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
@@ -12,8 +14,17 @@ import { authClient, useSession } from "../../lib/auth-client";
 import type { UserRole } from "../../types/auth";
 import { UserSessions } from "../../components/admin/UserSessions";
 import { UserAvatar } from "../../components/UserAvatar";
+import { ConfirmModal } from "../../components/ConfirmModal";
 
-type AdminUser = { id: string; name: string; email: string; role?: string | null; image?: string | null };
+type AdminUser = {
+  id: string;
+  name: string;
+  email: string;
+  role?: string | null;
+  image?: string | null;
+  banned?: boolean | null;
+  banReason?: string | null;
+};
 
 // Formulario de alta de usuario (React Hook Form + Zod).
 const createUserSchema = z.object({
@@ -126,6 +137,11 @@ export const AdminUsers = () => {
   const [savingId, setSavingId] = useState<string | null>(null);
   // Usuario cuyas sesiones estan desplegadas (una a la vez).
   const [openSessionsId, setOpenSessionsId] = useState<string | null>(null);
+  // Bloqueo: usuario a bloquear/desbloquear (abre el modal) y motivo opcional.
+  const [banTarget, setBanTarget] = useState<AdminUser | null>(null);
+  const [banReason, setBanReason] = useState("");
+  const [banBusy, setBanBusy] = useState(false);
+  const [banError, setBanError] = useState<string | null>(null);
 
   const loadUsers = useCallback(async () => {
     const { data, error } = await authClient.admin.listUsers({
@@ -152,13 +168,35 @@ export const AdminUsers = () => {
     await loadUsers();
   };
 
+  const closeBanModal = () => {
+    setBanTarget(null);
+    setBanReason("");
+    setBanError(null);
+  };
+
+  const confirmBan = async () => {
+    if (!banTarget) return;
+    setBanBusy(true);
+    const { error } = banTarget.banned
+      ? await authClient.admin.unbanUser({ userId: banTarget.id })
+      : await authClient.admin.banUser({ userId: banTarget.id, banReason: banReason.trim() || undefined });
+    setBanBusy(false);
+    if (error) {
+      setBanError(error.message ?? "No se pudo cambiar el bloqueo");
+      return;
+    }
+    if (openSessionsId === banTarget.id) setOpenSessionsId(null); // sus sesiones ya no existen
+    closeBanModal();
+    await loadUsers();
+  };
+
   return (
     <section className="rounded-md border border-sand bg-lino p-6">
       <h2 className="mb-1 font-serif text-3xl font-medium text-cafe">Usuarios, roles y sesiones</h2>
       <p className="mb-6 text-sm text-topo">
         Todo usuario que se registra es <strong>user</strong>: puede ver el catálogo y la cartelera. Un{" "}
-        <strong>admin</strong> administra películas y funciones, crea usuarios, cambia roles y puede cerrar las sesiones
-        de cualquier usuario.
+        <strong>admin</strong> administra películas y funciones, crea usuarios, cambia roles, puede cerrar las sesiones
+        de cualquier usuario y bloquearlo para que no pueda iniciar sesión.
       </p>
 
       <CreateUserForm onCreated={loadUsers} />
@@ -183,6 +221,11 @@ export const AdminUsers = () => {
                       {user.name} {isMe && <span className="text-sm text-topo">(vos)</span>}
                     </p>
                     <p className="text-sm text-topo">{user.email}</p>
+                    {user.banned && (
+                      <p className="text-xs text-red-700">
+                        Bloqueado{user.banReason ? `: ${user.banReason}` : ""}
+                      </p>
+                    )}
                   </div>
                 </div>
                 <div className="flex items-center gap-2">
@@ -202,6 +245,20 @@ export const AdminUsers = () => {
                       {role === "admin" ? "Quitar admin" : "Hacer admin"}
                     </button>
                   )}
+                  {/* Un admin no se puede bloquear a si mismo. */}
+                  {!isMe && (
+                    <button
+                      type="button"
+                      onClick={() => setBanTarget(user)}
+                      className={
+                        user.banned
+                          ? "rounded border border-sand px-3 py-1 text-sm hover:bg-sand-soft"
+                          : "rounded border border-red-300 px-3 py-1 text-sm text-red-700 hover:bg-red-50"
+                      }
+                    >
+                      {user.banned ? "Desbloquear" : "Bloquear"}
+                    </button>
+                  )}
                   <button
                     type="button"
                     aria-expanded={sessionsOpen}
@@ -217,6 +274,41 @@ export const AdminUsers = () => {
           );
         })}
       </ul>
+
+      <ConfirmModal
+        open={banTarget !== null}
+        danger={!banTarget?.banned}
+        busy={banBusy}
+        error={banError}
+        title={banTarget?.banned ? "Desbloquear usuario" : "Bloquear usuario"}
+        confirmLabel={banTarget?.banned ? "Desbloquear" : "Bloquear"}
+        message={
+          banTarget?.banned ? (
+            <>
+              <strong>{banTarget.name}</strong> va a poder volver a iniciar sesión.
+            </>
+          ) : (
+            <div className="flex flex-col gap-3">
+              <p>
+                <strong>{banTarget?.name}</strong> no va a poder iniciar sesión y se le cierran todas las sesiones
+                abiertas. Lo podés desbloquear cuando quieras.
+              </p>
+              <label className="flex flex-col gap-1 text-sm text-cafe">
+                Motivo (opcional, lo ve el usuario al intentar entrar)
+                <input
+                  type="text"
+                  maxLength={200}
+                  value={banReason}
+                  onChange={(e) => setBanReason(e.target.value)}
+                  className="rounded border border-sand px-3 py-2"
+                />
+              </label>
+            </div>
+          )
+        }
+        onConfirm={confirmBan}
+        onCancel={closeBanModal}
+      />
     </section>
   );
 };

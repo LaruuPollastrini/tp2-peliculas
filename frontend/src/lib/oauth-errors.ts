@@ -17,6 +17,8 @@ const MESSAGES: Record<string, string> = {
   invalid_code: "Google o GitHub devolvieron un código inválido. Volvé a intentarlo.",
   no_code: "Google o GitHub no devolvieron el código de autorización. Volvé a intentarlo.",
   oauth_provider_not_found: "Ese proveedor de inicio de sesión no está configurado.",
+  // Un admin bloqueo la cuenta (plugin admin de Better Auth).
+  banned: "Tu cuenta está bloqueada. Si creés que es un error, contactá a un administrador.",
 };
 
 const FALLBACK = "No se pudo iniciar sesión con el proveedor externo. Volvé a intentarlo o entrá con email y contraseña.";

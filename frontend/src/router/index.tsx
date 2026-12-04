@@ -7,6 +7,7 @@ import { MovieDetail } from "../pages/MovieDetail";
 import { Login } from "../pages/Login";
 import { Register } from "../pages/Register";
 import { Chat } from "../pages/Chat";
+import { Account } from "../pages/Account";
 import { AdminMovies } from "../pages/admin/AdminMovies";
 import { AdminUsers } from "../pages/admin/AdminUsers";
 import { AdminScreenings } from "../pages/admin/AdminScreenings";
@@ -37,11 +38,12 @@ export const router = createBrowserRouter([
       { path: "privacidad", element: <Privacy /> },
       { path: "terminos", element: <Terms /> },
 
-      // Privada: cualquier usuario logueado (opcional "registros propios")
+      // Privada: cualquier usuario logueado
       {
         element: <ProtectedRoute />,
         children: [
           { path: "asistente", element: <Chat /> }, // extra: agente con LangChain
+          { path: "cuenta", element: <Account /> }, // sus datos y sus sesiones abiertas
         ],
       },
 

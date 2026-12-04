@@ -60,10 +60,12 @@ export const Layout = () => {
             )}
             {user ? (
               <span className="flex items-center gap-3 border-l border-sand pl-5 text-sm">
-                <UserAvatar name={user.name} image={user.image} />
-                <span className="text-topo">
-                  {user.name} <span className="text-xs">({user.role})</span>
-                </span>
+                <Link to="/cuenta" title="Mi cuenta" className="flex items-center gap-2 text-topo hover:text-cafe">
+                  <UserAvatar name={user.name} image={user.image} />
+                  <span>
+                    {user.name} <span className="text-xs">({user.role})</span>
+                  </span>
+                </Link>
                 <button type="button" onClick={handleLogout} className="text-cafe underline-offset-4 hover:underline">
                   Salir
                 </button>

@@ -135,6 +135,9 @@ La imagen se sube a **Supabase Storage** (compatible con S3: con las mismas vari
 | POST | `/api/auth/admin/list-user-sessions` | admin | sesiones de un usuario |
 | POST | `/api/auth/admin/revoke-user-session` | admin | cerrar una sesión |
 | POST | `/api/auth/admin/revoke-user-sessions` | admin | cerrar todas las sesiones de un usuario |
+| POST | `/api/auth/admin/ban-user` / `unban-user` | admin | bloquear / desbloquear un usuario |
+| GET | `/api/auth/list-sessions` | logueado | mis sesiones (página Mi cuenta) |
+| POST | `/api/auth/revoke-session` / `revoke-other-sessions` | logueado | cerrar una de mis sesiones / todas menos la actual |
 | GET | `/health` | público | estado del servidor |
 
 ## Funcionalidades
@@ -167,6 +170,8 @@ La imagen se sube a **Supabase Storage** (compatible con S3: con las mismas vari
   - crear usuarios (`authClient.admin.createUser`) y cambiar roles (`authClient.admin.setRole`);
   - ver las sesiones activas de cada usuario: dispositivo, IP, inicio y vencimiento (`authClient.admin.listUserSessions`);
   - cerrar una sesión puntual o todas las de un usuario (`revokeUserSession` / `revokeUserSessions`), con modal de confirmación. El admin no puede cerrar su propia sesión actual desde el panel.
+  - bloquear y desbloquear usuarios (`authClient.admin.banUser` / `unbanUser`), con motivo opcional: un usuario bloqueado no puede iniciar sesión (el login muestra "Tu cuenta está bloqueada") y se le cierran todas las sesiones.
+- Página **Mi cuenta** (`/cuenta`, cualquier usuario logueado, desde el nombre en el encabezado): sus datos y en qué dispositivos tiene la sesión abierta, con "Cerrar sesión" en cada uno y "Cerrar todas las demás sesiones" (`listSessions`, `revokeSession`, `revokeOtherSessions`).
 
 **Extra: asistente con LangChain** (`/asistente`)
 - Agente con Groq que consulta el catálogo con *tools* que usan el mismo service que la API REST.
