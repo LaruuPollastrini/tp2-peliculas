@@ -29,6 +29,8 @@ const TOOL_STATUS: Record<string, string> = {
   delete_movie: "Eliminando la película…",
   list_screenings: "Buscando en la cartelera…",
   get_screening_seats: "Mirando los asientos…",
+  set_screening_active: "Actualizando la función…",
+  update_screening_seats: "Actualizando los asientos…",
 };
 
 const TOOL_DONE: Record<string, string> = {
@@ -38,6 +40,8 @@ const TOOL_DONE: Record<string, string> = {
   delete_movie: "Eliminó una película",
   list_screenings: "Buscó en la cartelera",
   get_screening_seats: "Consultó los asientos de una función",
+  set_screening_active: "Cambió el estado de una función",
+  update_screening_seats: "Actualizó los asientos de una función",
 };
 
 // Cuantos mensajes anteriores se mandan: mas memoria = mas tokens del limite gratuito de Groq.

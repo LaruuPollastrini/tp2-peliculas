@@ -32,6 +32,19 @@ assert.equal(denied.length, 2);
 assert.ok(denied.every((r) => r.startsWith("Permiso denegado")), "un usuario comun no deberia poder escribir");
 console.log("[agent-check] OK: un usuario comun no puede cargar ni eliminar peliculas");
 
+// 1b. Lo mismo con las tools de administracion de funciones.
+const deniedScreenings = await runWithFakeModel(
+  [
+    { name: "set_screening_active", args: { id: "665f1f77bcf86cd799439011", active: false } },
+    { name: "update_screening_seats", args: { id: "665f1f77bcf86cd799439011", occupy: ["A1"], release: null } },
+  ],
+  commonUser
+);
+assert.ok(deniedScreenings.every((r) => r.startsWith("Permiso denegado")), "un usuario comun no deberia tocar funciones");
+console.log("[agent-check] OK: un usuario comun no puede dar de baja funciones ni tocar asientos");
+
+const adminUser: AgentContext = { user: { id: "a1", name: "Admin", email: "admin@test.com", role: "admin" } };
+
 // 2. Lectura contra Mongo.
 await connectMongoDB();
 try {
@@ -64,6 +77,24 @@ try {
     assert.equal(seats.freeSeats, first.freeSeats);
     assert.equal(Object.keys(seats.freeSeatsByRow).length, seats.rows);
     console.log(`[agent-check] OK: get_screening_seats → ${seats.freeSeats} libres en ${seats.rows} filas (fila A: ${seats.freeSeatsByRow.A})`);
+
+    // 5. Admin: ocupa un asiento libre y lo vuelve a liberar (la funcion queda como estaba).
+    const freeEntry = Object.entries(seats.freeSeatsByRow as Record<string, string>).find(([, free]) => free !== "ninguno");
+    if (freeEntry) {
+      const [row, free] = freeEntry;
+      const seat = `${row}${free === "todos" ? 1 : parseInt(free, 10)}`;
+      const [occupied] = await runWithFakeModel(
+        [{ name: "update_screening_seats", args: { id: first.id, occupy: [seat], release: null } }],
+        adminUser
+      );
+      assert.deepEqual(JSON.parse(occupied).occupied, [seat]);
+      const [released] = await runWithFakeModel(
+        [{ name: "update_screening_seats", args: { id: first.id, occupy: null, release: [seat] } }],
+        adminUser
+      );
+      assert.equal(JSON.parse(released).freeSeats, first.freeSeats, "la funcion deberia quedar como estaba");
+      console.log(`[agent-check] OK: update_screening_seats ocupo y libero ${seat} (admin)`);
+    }
   } else {
     console.log("[agent-check] (sin funciones proximas: correr npm run seed para probar get_screening_seats)");
   }

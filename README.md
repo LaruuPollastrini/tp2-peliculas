@@ -170,7 +170,7 @@ La imagen se sube a **Supabase Storage** (compatible con S3: con las mismas vari
 
 **Extra: asistente con LangChain** (`/asistente`)
 - Agente con Groq que consulta el catálogo con *tools* que usan el mismo service que la API REST.
-- También consulta la **cartelera** (modelo Funciones): `list_screenings` (funciones por película, día o formato, con horarios en hora de Argentina) y `get_screening_seats` (asientos libres por fila, para preguntas como "¿quedan 2 juntos?"). Son de solo lectura: las funciones se administran desde el panel.
+- También consulta la **cartelera** (modelo Funciones): `list_screenings` (funciones por película, día o formato, con horarios en hora de Argentina) y `get_screening_seats` (asientos libres por fila, para preguntas como "¿quedan 2 juntos?"). Un **admin** además puede pedirle `set_screening_active` (dar de baja o reactivar una función) y `update_screening_seats` (marcar asientos vendidos o devueltos, ej. "ocupá C7 y C8 de Interstellar del sábado a las 20"); las dos chequean el rol adentro de la tool. Crear o editar una función completa sigue siendo desde el panel.
 - El agente recibe la fecha de hoy en cada mensaje, así entiende "hoy", "mañana" o "el viernes".
 - Las tools de escritura (cargar y eliminar) verifican el rol **adentro de la tool**: un `user` recibe "Permiso denegado" aunque se lo pida al modelo.
 - La respuesta se ve a medida que se genera (SSE), recuerda los últimos mensajes de la conversación y avisa si se alcanza el límite gratuito de Groq.
