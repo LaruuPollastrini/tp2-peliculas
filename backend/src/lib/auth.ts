@@ -37,7 +37,12 @@ export const auth = betterAuth({
   // Si alguien ya registrado con email+password entra con GitHub o Google (mismo email), une las cuentas.
   // Seguro porque ambos proveedores devuelven emails verificados.
   account: {
-    accountLinking: { trustedProviders: ["github", "google"] },
+    accountLinking: {
+      trustedProviders: ["github", "google"],
+      // Desde "Mi cuenta" se puede vincular una cuenta de Google o GitHub con OTRO email
+      // (ej: usuario creado con el mail de la facultad y GitHub con el personal). Lo pide el usuario logueado.
+      allowDifferentEmails: true,
+    },
   },
   // admin(): agrega user.role ("user" por defecto a todo el que se registra) y los endpoints
   // /api/auth/admin/* (listar usuarios, setRole, crear usuarios...), que solo puede usar un admin.

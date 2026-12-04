@@ -10,6 +10,8 @@ const MESSAGES: Record<string, string> = {
   account_not_linked: "Ya existe una cuenta con ese email que no se pudo vincular. Entrá con email y contraseña.",
   unable_to_create_user: "No se pudo crear tu usuario. Intentá de nuevo en unos minutos.",
   unable_to_link_account: "No se pudo vincular la cuenta del proveedor con tu usuario.",
+  // Vincular una cuenta de Google/GitHub que ya pertenece a OTRO usuario de la app.
+  account_already_linked_to_different_user: "Esa cuenta ya está vinculada a otro usuario de la app.",
   // El "state" de OAuth no coincide: se abrio el login en otra pestaña, expiro o se reutilizo el link.
   state_mismatch: "El inicio de sesión expiró o se abrió en otra pestaña. Volvé a intentarlo.",
   state_not_found: "El inicio de sesión expiró o se abrió en otra pestaña. Volvé a intentarlo.",

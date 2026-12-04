@@ -114,6 +114,32 @@ const definitions = {
       banReason: { type: "string", example: "Uso indebido", description: "Opcional: lo ve el usuario al intentar entrar" },
     },
   },
+  LinkSocialInput: {
+    type: "object",
+    required: ["provider"],
+    properties: {
+      provider: { type: "string", enum: ["github", "google"], example: "google" },
+      callbackURL: { type: "string", example: "/cuenta" },
+      errorCallbackURL: { type: "string", example: "/cuenta" },
+    },
+  },
+  UnlinkInput: {
+    type: "object",
+    required: ["providerId"],
+    properties: {
+      providerId: { type: "string", enum: ["github", "google"], example: "github" },
+      accountId: { type: "string", description: "Id de la cuenta en el proveedor (de list-accounts)" },
+    },
+  },
+  LinkedAccount: {
+    type: "object",
+    properties: {
+      id: { type: "string" },
+      providerId: { type: "string", example: "google", description: "credential = email y contraseña" },
+      accountId: { type: "string" },
+      createdAt: { type: "string", format: "date-time" },
+    },
+  },
   TokenInput: {
     type: "object",
     required: ["token"],
@@ -180,6 +206,38 @@ const paths = {
       description: "Borra la sesion de la base y la cookie.",
       security: withSession,
       responses: { 200: { description: "Sesion cerrada", schema: { $ref: "#/definitions/SuccessResponse" } } },
+    },
+  },
+  "/auth/list-accounts": {
+    get: {
+      tags: [AUTH],
+      summary: "Mis métodos de inicio de sesión",
+      description: "Cuentas vinculadas al usuario logueado: credential (email y contraseña), google, github.",
+      security: withSession,
+      responses: { 200: { description: "Cuentas", schema: { type: "array", items: { $ref: "#/definitions/LinkedAccount" } } }, 401: unauthorized },
+    },
+  },
+  "/auth/link-social": {
+    post: {
+      tags: [AUTH],
+      summary: "Vincular Google o GitHub",
+      description: "Devuelve la URL del proveedor. Al volver, la cuenta queda vinculada al usuario logueado (acepta otro email).",
+      security: withSession,
+      parameters: body("LinkSocialInput"),
+      responses: {
+        200: { description: "URL de autorizacion", schema: { type: "object", properties: { url: { type: "string" }, redirect: { type: "boolean" } } } },
+        401: unauthorized,
+      },
+    },
+  },
+  "/auth/unlink-account": {
+    post: {
+      tags: [AUTH],
+      summary: "Desvincular Google o GitHub",
+      description: "No permite quitar el ultimo metodo de inicio de sesion.",
+      security: withSession,
+      parameters: body("UnlinkInput"),
+      responses: { 200: { description: "Cuenta desvinculada", schema: { $ref: "#/definitions/SuccessResponse" } }, 400: badRequest, 401: unauthorized },
     },
   },
   "/auth/list-sessions": {

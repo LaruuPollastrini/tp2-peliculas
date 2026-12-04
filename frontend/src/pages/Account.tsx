@@ -1,13 +1,17 @@
-// Ruta privada "/cuenta" (cualquier usuario logueado): datos del usuario y SUS sesiones abiertas.
+// Ruta privada "/cuenta" (cualquier usuario logueado): datos del usuario, con que puede iniciar sesion
+// (cuentas vinculadas: ver LinkedAccounts) y SUS sesiones abiertas.
 // Opcional "panel de sesiones": ademas del panel admin, cada usuario administra sus propias sesiones.
 //   - authClient.listSessions()        -> en que dispositivos esta logueado
 //   - authClient.revokeSession(token)  -> cerrar uno (ej: una compu que quedo abierta)
 //   - authClient.revokeOtherSessions() -> cerrar todos menos este
 import { useCallback, useEffect, useState } from "react";
+import { useSearchParams } from "react-router";
 import { authClient, useSession } from "../lib/auth-client";
 import { ConfirmModal } from "../components/ConfirmModal";
 import { UserAvatar } from "../components/UserAvatar";
 import { describeDevice, type UserSession } from "../components/admin/UserSessions";
+import { LinkedAccounts } from "../components/LinkedAccounts";
+import { oauthErrorMessage } from "../lib/oauth-errors";
 
 const formatDate = (value: string | Date) =>
   new Date(value).toLocaleString("es-AR", { dateStyle: "short", timeStyle: "short" });
@@ -16,6 +20,9 @@ type Pending = { kind: "one"; session: UserSession } | { kind: "others" } | null
 
 export const Account = () => {
   const { data } = useSession();
+  // Si vincular Google o GitHub falla en el proveedor, Better Auth vuelve a /cuenta?error=<codigo>.
+  const [searchParams] = useSearchParams();
+  const linkError = searchParams.get("error");
   const [sessions, setSessions] = useState<UserSession[] | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [pending, setPending] = useState<Pending>(null);
@@ -77,6 +84,14 @@ export const Account = () => {
           </p>
         </div>
       </div>
+
+      {linkError && (
+        <p role="alert" className="rounded bg-sand-soft p-3 text-sm text-cafe">
+          {oauthErrorMessage(linkError)}
+        </p>
+      )}
+
+      <LinkedAccounts />
 
       <div className="rounded-md border border-sand bg-lino p-6">
         <h3 className="font-serif text-2xl font-medium text-cafe">Dónde iniciaste sesión</h3>

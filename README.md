@@ -136,6 +136,8 @@ La imagen se sube a **Supabase Storage** (compatible con S3: con las mismas vari
 | POST | `/api/auth/admin/revoke-user-session` | admin | cerrar una sesión |
 | POST | `/api/auth/admin/revoke-user-sessions` | admin | cerrar todas las sesiones de un usuario |
 | POST | `/api/auth/admin/ban-user` / `unban-user` | admin | bloquear / desbloquear un usuario |
+| GET | `/api/auth/list-accounts` | logueado | mis métodos de inicio de sesión (email, Google, GitHub) |
+| POST | `/api/auth/link-social` / `unlink-account` | logueado | vincular / desvincular Google o GitHub |
 | GET | `/api/auth/list-sessions` | logueado | mis sesiones (página Mi cuenta) |
 | POST | `/api/auth/revoke-session` / `revoke-other-sessions` | logueado | cerrar una de mis sesiones / todas menos la actual |
 | GET | `/health` | público | estado del servidor |
@@ -166,6 +168,7 @@ La imagen se sube a **Supabase Storage** (compatible con S3: con las mismas vari
   - los errores del proveedor (cancelar, sesión expirada, etc.) vuelven a `/login?error=<código>` con un mensaje entendible;
   - los botones se deshabilitan mientras redirigen (evita dos flujos OAuth a la vez);
   - la foto de perfil de Google o GitHub se muestra en el encabezado y en el panel de usuarios.
+  - en **Mi cuenta**, un usuario creado con email y contraseña puede **vincular** su cuenta de Google o GitHub (aunque tenga otro email: `allowDifferentEmails`) y después entrar con cualquiera; también **desvincularla**, siempre que le quede al menos un método.
 - Panel de usuarios, roles y sesiones (`/admin/usuarios`), con el plugin admin de Better Auth:
   - crear usuarios (`authClient.admin.createUser`) y cambiar roles (`authClient.admin.setRole`);
   - ver las sesiones activas de cada usuario: dispositivo, IP, inicio y vencimiento (`authClient.admin.listUserSessions`);
