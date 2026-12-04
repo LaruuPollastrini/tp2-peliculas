@@ -38,7 +38,8 @@ const paths = {
         "- `token`: { text } cada pedazo de la respuesta\n" +
         "- `done`: fin de la respuesta\n" +
         "- `error`: { message } (por ejemplo, limite del plan gratuito de Groq)\n\n" +
-        "Las herramientas de escritura (cargar y eliminar peliculas) verifican el rol admin adentro de la herramienta.",
+        "Las herramientas de escritura (cargar y dar de baja peliculas; dar de baja o reactivar funciones y marcar " +
+        "asientos) verifican el rol admin adentro de la herramienta.",
       security: withSession,
       produces: ["text/event-stream"],
       parameters: [{ name: "body", in: "body", required: true, schema: { $ref: "#/definitions/ChatInput" } }],

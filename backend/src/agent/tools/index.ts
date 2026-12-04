@@ -6,14 +6,21 @@ import {
   createMovieTool,
   deleteMovieTool,
 } from "./movies.tools.js";
-import { listScreeningsTool, getScreeningSeatsTool } from "./screenings.tools.js";
+import {
+  listScreeningsTool,
+  getScreeningSeatsTool,
+  setScreeningActiveTool,
+  updateScreeningSeatsTool,
+} from "./screenings.tools.js";
 
 export const tools = [
   listMoviesTool,
   getMovieByIdTool,
   createMovieTool,
   deleteMovieTool,
-  // Funciones (solo lectura)
+  // Funciones: lectura (cualquier usuario) y administracion (solo admin)
   listScreeningsTool,
   getScreeningSeatsTool,
+  setScreeningActiveTool,
+  updateScreeningSeatsTool,
 ];
